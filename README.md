@@ -29,9 +29,17 @@ node --test scripts/stack.test.mjs
 
 The stack test requires the diagnostic override and the exported synthetic password. See [architecture and deployment](docs/architecture.md).
 
+## Hosted deployment
+
+- Application: https://enterprisex.vercel.app
+- API base: https://enterprisex.vercel.app/api/v1
+- CI: https://github.com/Naik1437/EnterpriseX/actions
+
+Production runs on Vercel Hobby. It uses Next.js, Express and FastAPI services and the `erp-worker` Daemon (Public Beta), with a free Neon PostgreSQL and a free shared Redis under the `enterprisex:` key namespace. To redeploy, set the variables listed in deploy/cloud.env.example with `vercel env add`, apply migrations with `prisma migrate deploy` against the direct (unpooled) Neon URL, then run `vercel deploy --prod`. The FastAPI reporting connection must use the direct Neon endpoint, because the pooler rejects the `statement_timeout` startup option. Results and limitations are in [evidence/deployment.md](evidence/deployment.md).
+
 ## Migration discipline
 
-Make schema changes in a new, reviewed migration. When changing a deployable schema, introduce compatible columns first, backfill, switch readers and writers, then remove obsolete columns in a later release. CI starts an isolated Compose database and reruns migration deployment to check repeat execution. Branch protection, required CI checks and release tags are repository-hosting follow-ups.
+Make schema changes in a new, reviewed migration. When changing a deployable schema, introduce compatible columns first, backfill, switch readers and writers, then remove obsolete columns in a later release. CI starts an isolated Compose database and reruns migration deployment to check repeat execution. `main` is protected: pull requests and the `lint`, `unit`, `security` and `integration-build-e2e` checks are required.
 
 ## Assessment references
 
