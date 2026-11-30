@@ -1,0 +1,30 @@
+name: Foundation CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run generate
+      - run: npm run check
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+      - run: cp .env.example .env
+      - run: docker compose -f compose.yaml -f compose.debug.yaml config --quiet
+      - run: docker compose -f compose.yaml -f compose.debug.yaml up --build --wait
+      - run: docker compose exec -T api npm run migrate -w @enterprisex/api
+      - run: docker compose run --rm --no-deps -e ALLOW_SYNTHETIC_SEED=true -e SEED_PASSWORD=replace-with-local-demo-password api npm run seed -w @enterprisex/api
+      - run: SEED_PASSWORD=replace-with-local-demo-password node --test scripts/stack.test.mjs
+      - run: docker compose exec -T finance python -m pytest -q -p no:cacheprovider
+      - run: docker compose exec -T api node scripts/worker-smoke.mjs
+      - run: docker compose exec -T db psql -U erp -d erp < scripts/db-smoke.sql
+      - if: failure()
+        run: docker compose logs --no-color

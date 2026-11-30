@@ -1,0 +1,562 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PROCUREMENT
+  WAREHOUSE
+  SALES
+  FINANCE
+  MANAGER
+  ADMIN
+}
+
+enum DocumentStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  POSTED
+  CANCELLED
+}
+
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum JobState {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+model Organization {
+  id                  String            @id @default(uuid()) @db.Uuid
+  code                String            @unique
+  name                String
+  currency            String
+  branch_org          Branch[]          @relation("Branch_org")
+  department_org      Department[]      @relation("Department_org")
+  warehouse_org       Warehouse[]       @relation("Warehouse_org")
+  user_org            User[]            @relation("User_org")
+  grant_org           Grant[]           @relation("Grant_org")
+  approvalLimit_org   ApprovalLimit[]   @relation("ApprovalLimit_org")
+  refreshSession_org  RefreshSession[]  @relation("RefreshSession_org")
+  vendor_org          Vendor[]          @relation("Vendor_org")
+  customer_org        Customer[]        @relation("Customer_org")
+  product_org         Product[]         @relation("Product_org")
+  purchaseOrder_org   PurchaseOrder[]   @relation("PurchaseOrder_org")
+  purchaseLine_org    PurchaseLine[]    @relation("PurchaseLine_org")
+  receipt_org         Receipt[]         @relation("Receipt_org")
+  receiptLine_org     ReceiptLine[]     @relation("ReceiptLine_org")
+  stockMovement_org   StockMovement[]   @relation("StockMovement_org")
+  salesOrder_org      SalesOrder[]      @relation("SalesOrder_org")
+  salesLine_org       SalesLine[]       @relation("SalesLine_org")
+  invoice_org         Invoice[]         @relation("Invoice_org")
+  invoiceLine_org     InvoiceLine[]     @relation("InvoiceLine_org")
+  payment_org         Payment[]         @relation("Payment_org")
+  account_org         Account[]         @relation("Account_org")
+  financialPeriod_org FinancialPeriod[] @relation("FinancialPeriod_org")
+  journal_org         Journal[]         @relation("Journal_org")
+  journalLine_org     JournalLine[]     @relation("JournalLine_org")
+  auditRecord_org     AuditRecord[]     @relation("AuditRecord_org")
+  idempotency_org     Idempotency[]     @relation("Idempotency_org")
+  backgroundJob_org   BackgroundJob[]   @relation("BackgroundJob_org")
+}
+
+model Branch {
+  id                   String          @id @default(uuid()) @db.Uuid
+  organizationId       String          @db.Uuid
+  org                  Organization    @relation("Branch_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  code                 String
+  name                 String
+  department_branch    Department[]    @relation("Department_branch")
+  warehouse_branch     Warehouse[]     @relation("Warehouse_branch")
+  grant_branch         Grant[]         @relation("Grant_branch")
+  purchaseOrder_branch PurchaseOrder[] @relation("PurchaseOrder_branch")
+  salesOrder_branch    SalesOrder[]    @relation("SalesOrder_branch")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+}
+
+model Department {
+  id                       String          @id @default(uuid()) @db.Uuid
+  organizationId           String          @db.Uuid
+  org                      Organization    @relation("Department_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  branchId                 String          @db.Uuid
+  branch                   Branch          @relation("Department_branch", fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  code                     String
+  name                     String
+  grant_department         Grant[]         @relation("Grant_department")
+  purchaseOrder_department PurchaseOrder[] @relation("PurchaseOrder_department")
+  salesOrder_department    SalesOrder[]    @relation("SalesOrder_department")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, branchId, code])
+  @@index([organizationId, branchId])
+}
+
+model Warehouse {
+  id                      String          @id @default(uuid()) @db.Uuid
+  organizationId          String          @db.Uuid
+  org                     Organization    @relation("Warehouse_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  branchId                String          @db.Uuid
+  branch                  Branch          @relation("Warehouse_branch", fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  code                    String
+  name                    String
+  grant_warehouse         Grant[]         @relation("Grant_warehouse")
+  purchaseOrder_warehouse PurchaseOrder[] @relation("PurchaseOrder_warehouse")
+  stockMovement_warehouse StockMovement[] @relation("StockMovement_warehouse")
+  salesOrder_warehouse    SalesOrder[]    @relation("SalesOrder_warehouse")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, branchId, code])
+  @@index([organizationId, branchId])
+}
+
+model User {
+  id                  String           @id @default(uuid()) @db.Uuid
+  organizationId      String           @db.Uuid
+  org                 Organization     @relation("User_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  email               String           @unique
+  passwordHash        String
+  active              Boolean          @default(true)
+  grant_user          Grant[]          @relation("Grant_user")
+  refreshSession_user RefreshSession[] @relation("RefreshSession_user")
+  auditRecord_actor   AuditRecord[]    @relation("AuditRecord_actor")
+  idempotency_actor   Idempotency[]    @relation("Idempotency_actor")
+
+  @@unique([organizationId, id])
+}
+
+model Grant {
+  id                  String          @id @default(uuid()) @db.Uuid
+  organizationId      String          @db.Uuid
+  org                 Organization    @relation("Grant_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  userId              String          @db.Uuid
+  user                User            @relation("Grant_user", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
+  branchId            String?         @db.Uuid
+  branch              Branch?         @relation("Grant_branch", fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  departmentId        String?         @db.Uuid
+  department          Department?     @relation("Grant_department", fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  warehouseId         String?         @db.Uuid
+  warehouse           Warehouse?      @relation("Grant_warehouse", fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  role                Role
+  approvalLimit_grant ApprovalLimit[] @relation("ApprovalLimit_grant")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, userId])
+  @@index([organizationId, branchId])
+  @@index([organizationId, departmentId])
+  @@index([organizationId, warehouseId])
+}
+
+model Permission {
+  id     String @id @default(uuid()) @db.Uuid
+  role   Role
+  module String
+  action String
+
+  @@unique([role, module, action])
+}
+
+model ApprovalLimit {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  org            Organization @relation("ApprovalLimit_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  grantId        String       @db.Uuid
+  grant          Grant        @relation("ApprovalLimit_grant", fields: [organizationId, grantId], references: [organizationId, id], onDelete: Restrict)
+  module         String
+  currency       String
+  amount         Decimal      @db.Decimal(20, 4)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, grantId, module, currency])
+  @@index([organizationId, grantId])
+}
+
+model RefreshSession {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  org            Organization @relation("RefreshSession_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  userId         String       @db.Uuid
+  user           User         @relation("RefreshSession_user", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
+  tokenHash      String       @unique
+  familyId       String
+  expiresAt      DateTime
+  usedAt         DateTime?
+  revokedAt      DateTime?
+
+  @@unique([organizationId, id])
+  @@index([organizationId, userId])
+  @@index([familyId])
+}
+
+model Vendor {
+  id                   String          @id @default(uuid()) @db.Uuid
+  organizationId       String          @db.Uuid
+  org                  Organization    @relation("Vendor_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  code                 String
+  name                 String
+  active               Boolean         @default(true)
+  purchaseOrder_vendor PurchaseOrder[] @relation("PurchaseOrder_vendor")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+}
+
+model Customer {
+  id                  String       @id @default(uuid()) @db.Uuid
+  organizationId      String       @db.Uuid
+  org                 Organization @relation("Customer_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  code                String
+  name                String
+  salesOrder_customer SalesOrder[] @relation("SalesOrder_customer")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+}
+
+model Product {
+  id                    String          @id @default(uuid()) @db.Uuid
+  organizationId        String          @db.Uuid
+  org                   Organization    @relation("Product_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  sku                   String
+  name                  String
+  unit                  String
+  active                Boolean         @default(true)
+  purchaseLine_product  PurchaseLine[]  @relation("PurchaseLine_product")
+  stockMovement_product StockMovement[] @relation("StockMovement_product")
+  salesLine_product     SalesLine[]     @relation("SalesLine_product")
+  invoiceLine_product   InvoiceLine[]   @relation("InvoiceLine_product")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, sku])
+}
+
+model PurchaseOrder {
+  id                    String         @id @default(uuid()) @db.Uuid
+  organizationId        String         @db.Uuid
+  org                   Organization   @relation("PurchaseOrder_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  branchId              String         @db.Uuid
+  branch                Branch         @relation("PurchaseOrder_branch", fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  departmentId          String         @db.Uuid
+  department            Department     @relation("PurchaseOrder_department", fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  warehouseId           String         @db.Uuid
+  warehouse             Warehouse      @relation("PurchaseOrder_warehouse", fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  vendorId              String         @db.Uuid
+  vendor                Vendor         @relation("PurchaseOrder_vendor", fields: [organizationId, vendorId], references: [organizationId, id], onDelete: Restrict)
+  number                String
+  currency              String
+  status                DocumentStatus @default(DRAFT)
+  purchaseLine_order    PurchaseLine[] @relation("PurchaseLine_order")
+  receipt_order         Receipt[]      @relation("Receipt_order")
+  invoice_purchaseOrder Invoice[]      @relation("Invoice_purchaseOrder")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, number])
+  @@index([organizationId, branchId])
+  @@index([organizationId, departmentId])
+  @@index([organizationId, warehouseId])
+  @@index([organizationId, vendorId])
+}
+
+model PurchaseLine {
+  id                       String        @id @default(uuid()) @db.Uuid
+  organizationId           String        @db.Uuid
+  org                      Organization  @relation("PurchaseLine_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  orderId                  String        @db.Uuid
+  order                    PurchaseOrder @relation("PurchaseLine_order", fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict)
+  productId                String        @db.Uuid
+  product                  Product       @relation("PurchaseLine_product", fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  line                     Int
+  quantity                 Decimal       @db.Decimal(20, 6)
+  unitPrice                Decimal       @db.Decimal(20, 4)
+  receiptLine_purchaseLine ReceiptLine[] @relation("ReceiptLine_purchaseLine")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, orderId, line])
+  @@index([organizationId, orderId])
+  @@index([organizationId, productId])
+}
+
+model Receipt {
+  id                  String        @id @default(uuid()) @db.Uuid
+  organizationId      String        @db.Uuid
+  org                 Organization  @relation("Receipt_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  orderId             String        @db.Uuid
+  order               PurchaseOrder @relation("Receipt_order", fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict)
+  number              String
+  receivedAt          DateTime
+  receiptLine_receipt ReceiptLine[] @relation("ReceiptLine_receipt")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, number])
+  @@index([organizationId, orderId])
+}
+
+model ReceiptLine {
+  id                        String          @id @default(uuid()) @db.Uuid
+  organizationId            String          @db.Uuid
+  org                       Organization    @relation("ReceiptLine_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  receiptId                 String          @db.Uuid
+  receipt                   Receipt         @relation("ReceiptLine_receipt", fields: [organizationId, receiptId], references: [organizationId, id], onDelete: Restrict)
+  purchaseLineId            String          @db.Uuid
+  purchaseLine              PurchaseLine    @relation("ReceiptLine_purchaseLine", fields: [organizationId, purchaseLineId], references: [organizationId, id], onDelete: Restrict)
+  quantity                  Decimal         @db.Decimal(20, 6)
+  stockMovement_receiptLine StockMovement[] @relation("StockMovement_receiptLine")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, receiptId, purchaseLineId])
+  @@index([organizationId, receiptId])
+  @@index([organizationId, purchaseLineId])
+}
+
+model StockMovement {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  org            Organization @relation("StockMovement_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  warehouseId    String       @db.Uuid
+  warehouse      Warehouse    @relation("StockMovement_warehouse", fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  productId      String       @db.Uuid
+  product        Product      @relation("StockMovement_product", fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  receiptLineId  String?      @db.Uuid
+  receiptLine    ReceiptLine? @relation("StockMovement_receiptLine", fields: [organizationId, receiptLineId], references: [organizationId, id], onDelete: Restrict)
+  quantity       Decimal      @db.Decimal(20, 6)
+  unitCost       Decimal      @db.Decimal(20, 4)
+  sourceKey      String
+  postedAt       DateTime     @default(now())
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, sourceKey])
+  @@index([organizationId, warehouseId])
+  @@index([organizationId, productId])
+  @@index([organizationId, receiptLineId])
+  @@index([organizationId, warehouseId, productId, postedAt])
+}
+
+model SalesOrder {
+  id                 String         @id @default(uuid()) @db.Uuid
+  organizationId     String         @db.Uuid
+  org                Organization   @relation("SalesOrder_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  branchId           String         @db.Uuid
+  branch             Branch         @relation("SalesOrder_branch", fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  departmentId       String         @db.Uuid
+  department         Department     @relation("SalesOrder_department", fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  warehouseId        String         @db.Uuid
+  warehouse          Warehouse      @relation("SalesOrder_warehouse", fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  customerId         String         @db.Uuid
+  customer           Customer       @relation("SalesOrder_customer", fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict)
+  number             String
+  currency           String
+  status             DocumentStatus @default(DRAFT)
+  salesLine_order    SalesLine[]    @relation("SalesLine_order")
+  invoice_salesOrder Invoice[]      @relation("Invoice_salesOrder")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, number])
+  @@index([organizationId, branchId])
+  @@index([organizationId, departmentId])
+  @@index([organizationId, warehouseId])
+  @@index([organizationId, customerId])
+}
+
+model SalesLine {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  org            Organization @relation("SalesLine_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  orderId        String       @db.Uuid
+  order          SalesOrder   @relation("SalesLine_order", fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict)
+  productId      String       @db.Uuid
+  product        Product      @relation("SalesLine_product", fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  line           Int
+  quantity       Decimal      @db.Decimal(20, 6)
+  unitPrice      Decimal      @db.Decimal(20, 4)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, orderId, line])
+  @@index([organizationId, orderId])
+  @@index([organizationId, productId])
+}
+
+model Invoice {
+  id                  String         @id @default(uuid()) @db.Uuid
+  organizationId      String         @db.Uuid
+  org                 Organization   @relation("Invoice_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  purchaseOrderId     String?        @db.Uuid
+  purchaseOrder       PurchaseOrder? @relation("Invoice_purchaseOrder", fields: [organizationId, purchaseOrderId], references: [organizationId, id], onDelete: Restrict)
+  salesOrderId        String?        @db.Uuid
+  salesOrder          SalesOrder?    @relation("Invoice_salesOrder", fields: [organizationId, salesOrderId], references: [organizationId, id], onDelete: Restrict)
+  number              String
+  currency            String
+  status              DocumentStatus @default(DRAFT)
+  total               Decimal        @db.Decimal(20, 4)
+  invoiceLine_invoice InvoiceLine[]  @relation("InvoiceLine_invoice")
+  payment_invoice     Payment[]      @relation("Payment_invoice")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, number])
+  @@index([organizationId, purchaseOrderId])
+  @@index([organizationId, salesOrderId])
+}
+
+model InvoiceLine {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  org            Organization @relation("InvoiceLine_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  invoiceId      String       @db.Uuid
+  invoice        Invoice      @relation("InvoiceLine_invoice", fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Restrict)
+  productId      String       @db.Uuid
+  product        Product      @relation("InvoiceLine_product", fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  line           Int
+  quantity       Decimal      @db.Decimal(20, 6)
+  unitPrice      Decimal      @db.Decimal(20, 4)
+  tax            Decimal      @db.Decimal(20, 4)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, invoiceId, line])
+  @@index([organizationId, invoiceId])
+  @@index([organizationId, productId])
+}
+
+model Payment {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  org            Organization @relation("Payment_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  invoiceId      String       @db.Uuid
+  invoice        Invoice      @relation("Payment_invoice", fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Restrict)
+  reference      String
+  currency       String
+  amount         Decimal      @db.Decimal(20, 4)
+  paidAt         DateTime
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, reference])
+  @@index([organizationId, invoiceId])
+}
+
+model Account {
+  id                  String        @id @default(uuid()) @db.Uuid
+  organizationId      String        @db.Uuid
+  org                 Organization  @relation("Account_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  code                String
+  name                String
+  type                AccountType
+  journalLine_account JournalLine[] @relation("JournalLine_account")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+}
+
+model FinancialPeriod {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  org            Organization @relation("FinancialPeriod_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  code           String
+  startsAt       DateTime
+  endsAt         DateTime
+  closed         Boolean      @default(false)
+  journal_period Journal[]    @relation("Journal_period")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@index([organizationId, startsAt, endsAt])
+}
+
+model Journal {
+  id                  String          @id @default(uuid()) @db.Uuid
+  organizationId      String          @db.Uuid
+  org                 Organization    @relation("Journal_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  periodId            String          @db.Uuid
+  period              FinancialPeriod @relation("Journal_period", fields: [organizationId, periodId], references: [organizationId, id], onDelete: Restrict)
+  reference           String
+  currency            String
+  effectiveAt         DateTime
+  status              DocumentStatus  @default(DRAFT)
+  journalLine_journal JournalLine[]   @relation("JournalLine_journal")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, reference])
+  @@index([organizationId, periodId])
+}
+
+model JournalLine {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  org            Organization @relation("JournalLine_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  journalId      String       @db.Uuid
+  journal        Journal      @relation("JournalLine_journal", fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict)
+  accountId      String       @db.Uuid
+  account        Account      @relation("JournalLine_account", fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict)
+  line           Int
+  debit          Decimal      @db.Decimal(20, 4)
+  credit         Decimal      @db.Decimal(20, 4)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, journalId, line])
+  @@index([organizationId, journalId])
+  @@index([organizationId, accountId])
+}
+
+model AuditRecord {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  org            Organization @relation("AuditRecord_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  actorId        String?      @db.Uuid
+  actor          User?        @relation("AuditRecord_actor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
+  action         String
+  entity         String
+  entityId       String
+  requestId      String
+  details        Json?
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, id])
+  @@index([organizationId, actorId])
+  @@index([organizationId, entity, entityId, createdAt])
+}
+
+model Idempotency {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  org            Organization @relation("Idempotency_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  actorId        String       @db.Uuid
+  actor          User         @relation("Idempotency_actor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
+  operation      String
+  key            String
+  requestHash    String
+  response       Json?
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, actorId, operation, key])
+  @@index([organizationId, actorId])
+}
+
+model BackgroundJob {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  org            Organization @relation("BackgroundJob_org", fields: [organizationId], references: [id], onDelete: Restrict)
+  kind           String
+  key            String
+  state          JobState     @default(QUEUED)
+  payload        Json
+  attempts       Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, kind, key])
+  @@index([state, createdAt])
+}

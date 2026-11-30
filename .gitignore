@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+DOC-20261130-WA0000.docx
+node_modules/
+.next/
+.vercel/
+__pycache__/
+.pytest_cache/
+.venv/
+coverage/
+*.tsbuildinfo
+.npm-cache/
+*.env.local

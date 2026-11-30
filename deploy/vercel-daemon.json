@@ -1,0 +1,11 @@
+{
+  "daemons": {
+    "erp-worker": {
+      "root": ".",
+      "entrypoint": "Dockerfile.daemon",
+      "instances": {
+        "iad1": 1
+      }
+    }
+  }
+}

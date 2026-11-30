@@ -1,0 +1,105 @@
+name: enterprisex
+x-api: &api
+  image: enterprisex-api:local
+  build:
+    context: .
+    target: api
+  environment:
+    DATABASE_URL: postgresql://erp:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/erp?connect_timeout=3&pool_timeout=3
+    REDIS_URL: redis://redis:6379
+    FINANCE_URL: http://finance:8008
+    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+    COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3008}
+  networks: [backend]
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: erp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: erp
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U erp -d erp"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    networks: [backend]
+    mem_limit: 384m
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "96mb", "--maxmemory-policy", "noeviction"]
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    networks: [backend]
+    mem_limit: 160m
+  migrate:
+    <<: *api
+    command: ["npm","run","migrate","-w","@enterprisex/api"]
+    depends_on:
+      db: {condition: service_healthy}
+    mem_limit: 384m
+  api:
+    <<: *api
+    ports: ["127.0.0.1:4008:4008"]
+    networks: [backend, edge]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      finance: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4008/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    mem_limit: 384m
+  worker:
+    <<: *api
+    command: ["node","--import","tsx","apps/api/src/worker.ts"]
+    depends_on:
+      redis: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    mem_limit: 256m
+  finance:
+    build: services/finance
+    networks: [backend]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8008/readyz')"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    mem_limit: 256m
+  web:
+    build:
+      context: .
+      target: web
+    depends_on:
+      api: {condition: service_healthy}
+    networks: [edge]
+    ports: ["127.0.0.1:3008:3008"]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3008').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    mem_limit: 512m
+  proxy:
+    image: nginx:alpine
+    volumes: ["./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    ports: ["127.0.0.1:8089:8089"]
+    networks: [edge, backend]
+    depends_on:
+      web: {condition: service_healthy}
+      finance: {condition: service_healthy}
+    mem_limit: 96m
+networks:
+  edge: {}
+  backend: {internal: true}
+volumes:
+  postgres: {}
+  redis: {}

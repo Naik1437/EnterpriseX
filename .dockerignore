@@ -1,0 +1,8 @@
+.git
+.env*
+**/node_modules
+**/.next
+.npm-cache
+DOC-20261130-WA0000.docx
+**/__pycache__
+**/.pytest_cache

@@ -1,0 +1,16 @@
+{
+  "name": "enterprisex",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm test -w @enterprisex/api",
+    "check": "npm run check --workspaces",
+    "generate": "npm run generate -w @enterprisex/api"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.2",
+    "effect": "3.22.5"
+  }
+}

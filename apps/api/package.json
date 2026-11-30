@@ -1,0 +1,32 @@
+{
+  "name": "@enterprisex/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "worker": "tsx src/worker.ts",
+    "test": "tsx --test test/*.test.ts",
+    "generate": "prisma generate",
+    "migrate": "prisma migrate deploy",
+    "seed": "tsx prisma/seed.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "bullmq": "^5.0.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "ioredis": "^5.4.0",
+    "jose": "^6.0.0",
+    "zod": "^4.6.7",
+    "tsx": "^4.20.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "prisma": "^6.19.0"
+  }
+}
