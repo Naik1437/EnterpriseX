@@ -1,5 +1,7 @@
 # Evidence-based assessment estimate
 
+> This is the pre-gap-closure estimate for `f26ca12`. It is superseded by the independent audit at [evidence/final-independent-audit.md](../evidence/final-independent-audit.md), which scores the later implementation and verified evidence.
+
 This is a conservative local self-assessment of the submitted implementation. It applies the handbook's five scoring dimensions and discounts incomplete verification and missing hosted or human evidence. It is an estimate for review.
 
 | Assessment | Function /30 | Architecture /25 | Quality /15 | Testing /15 | Docs and demo /15 | Estimated /100 | Evidence and deductions |
