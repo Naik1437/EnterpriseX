@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import { Redis } from "ioredis";
 
 const connection = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: null });
-const queue = new Queue("erp", { connection });
-const events = new QueueEvents("erp", { connection });
+const queue = new Queue("erp", { connection, prefix: "enterprisex:bull" });
+const events = new QueueEvents("erp", { connection, prefix: "enterprisex:bull" });
 try {
   await events.waitUntilReady();
   const job = await queue.add("foundation.ping", {}, { jobId: randomUUID() });

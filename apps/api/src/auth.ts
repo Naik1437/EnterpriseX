@@ -4,7 +4,7 @@ import { jwtVerify, SignJWT } from "jose";
 import { loginInput } from "./erp/schemas.js";
 import { db } from "./db.js";
 import { verifyPassword } from "./password.js";
-import { redisClient } from "./redis.js";
+import { redisClient, redisNamespace } from "./redis.js";
 
 export const auth = Router();
 const key = () => {
@@ -42,7 +42,7 @@ auth.post("/login", async (req, res) => {
   const email = input.data.email.toLowerCase();
   const attempts = await redisClient().eval(
     "local n=redis.call(\"INCR\",KEYS[1]); if n==1 then redis.call(\"EXPIRE\",KEYS[1],60) end; return n",
-    1, "login:" + digest(email),
+    1, redisNamespace + ":login:" + digest(email),
   );
   if (Number(attempts) > 12) {
     res.setHeader("Retry-After", "60");
