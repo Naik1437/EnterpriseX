@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
+import { Prisma } from "@prisma/client";
+import { erp } from "./erp/routes.js";
+import { BusinessError } from "./erp/policy.js";
 import cookieParser from "cookie-parser";
 import { redisClient } from "./redis.js";
 import { z } from "zod";
@@ -76,9 +79,16 @@ app.get("/api/v1/modules/:module", async (req, res) => {
   if (!branch || !department || !warehouse) return res.status(404).json({ error: { code: "SCOPE_NOT_FOUND", requestId: res.locals.requestId } });
   return res.json({ data: [] });
 });
+app.use("/api/v1/erp", erp);
 app.use((_req, res) => res.status(404).json({ error: { code: "NOT_FOUND", requestId: res.locals.requestId } }));
 const errors: ErrorRequestHandler = (err, _req, res, next) => {
   if (res.headersSent) return next(err);
+  if (err instanceof BusinessError || err instanceof z.ZodError || (err instanceof Prisma.PrismaClientKnownRequestError && ["P2002","P2003","P2004","P2020"].includes(err.code))) {
+    const status = err instanceof BusinessError ? err.status : err instanceof z.ZodError ? 400 : 409;
+    const code = err instanceof BusinessError ? err.code : err instanceof z.ZodError ? "INVALID_INPUT" : "CONSTRAINT_CONFLICT";
+    res.status(status).json({ error: { code, requestId: res.locals.requestId } });
+    return;
+  }
   const status = err.status === 400 || err.status === 413 ? err.status : 500;
   if (status === 500) console.error(JSON.stringify({ requestId: res.locals.requestId, event: "request_failed" }));
   res.status(status).json({ error: { code: status === 500 ? "INTERNAL_ERROR" : "INVALID_INPUT", requestId: res.locals.requestId } });

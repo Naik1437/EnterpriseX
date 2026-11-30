@@ -1,0 +1,918 @@
+{
+  "info": {
+    "name": "EnterpriseX local ERP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4008"
+    },
+    {
+      "key": "origin",
+      "value": "http://localhost:3008"
+    },
+    {
+      "key": "seedPassword",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Process health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/healthz"
+      }
+    },
+    {
+      "name": "Dependency readiness",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/readyz"
+      }
+    },
+    {
+      "name": "Start a session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"finance@example.test\",\n  \"password\": \"{{seedPassword}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Rotate refresh cookie",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/refresh"
+      }
+    },
+    {
+      "name": "Revoke session family",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/logout"
+      }
+    },
+    {
+      "name": "Current profile and grants",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/me"
+      }
+    },
+    {
+      "name": "Check module and scope",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/modules/inventory"
+      }
+    },
+    {
+      "name": "Read purchase within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/purchase"
+      }
+    },
+    {
+      "name": "Read sale within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/sale"
+      }
+    },
+    {
+      "name": "Read approvals within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/approvals"
+      }
+    },
+    {
+      "name": "Read receiving within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/receiving"
+      }
+    },
+    {
+      "name": "Read fulfillment within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/fulfillment"
+      }
+    },
+    {
+      "name": "Read invoice within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/invoice"
+      }
+    },
+    {
+      "name": "Read payment within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/payment"
+      }
+    },
+    {
+      "name": "Read vendor within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/vendor"
+      }
+    },
+    {
+      "name": "Read customer within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/customer"
+      }
+    },
+    {
+      "name": "Read product within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/product"
+      }
+    },
+    {
+      "name": "Read stock within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/stock"
+      }
+    },
+    {
+      "name": "Read account within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/account"
+      }
+    },
+    {
+      "name": "Read period within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/period"
+      }
+    },
+    {
+      "name": "Read journal within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/journal"
+      }
+    },
+    {
+      "name": "Read audit within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/audit"
+      }
+    },
+    {
+      "name": "Read scope within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/scope"
+      }
+    },
+    {
+      "name": "Read summary within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/summary"
+      }
+    },
+    {
+      "name": "Read billable-purchase within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/billable-purchase"
+      }
+    },
+    {
+      "name": "Read billable-sale within the current grant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/records/billable-sale"
+      }
+    },
+    {
+      "name": "Create organization-wide vendor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/records/vendor",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"EXAMPLE\",\n  \"name\": \"Synthetic master record\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create organization-wide customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/records/customer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"EXAMPLE\",\n  \"name\": \"Synthetic master record\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create organization-wide product",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/records/product",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"EXAMPLE\",\n  \"name\": \"Synthetic master record\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create draft purchase",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/purchase",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"branchId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"departmentId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"warehouseId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"partyId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"number\": \"DEMO-001\",\n  \"lines\": [\n    {\n      \"productId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n      \"quantity\": \"2.00\",\n      \"unitPrice\": \"10.1250\"\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Create draft sale",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/sale",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"branchId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"departmentId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"warehouseId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"partyId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"number\": \"DEMO-001\",\n  \"lines\": [\n    {\n      \"productId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n      \"quantity\": \"2.00\",\n      \"unitPrice\": \"10.1250\"\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Draft purchase Ã¢â€ â€™ submitted",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/submit",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"1b800052-db10-47f9-83b7-43c067d215f4\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Submitted purchase Ã¢â€ â€™ approved, with limit and no self-approval",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/approve",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"1b800052-db10-47f9-83b7-43c067d215f4\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Submitted purchase Ã¢â€ â€™ rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/reject",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"1b800052-db10-47f9-83b7-43c067d215f4\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Approved purchase Ã¢â€ â€™ posted, with stock and GRNI journal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/receive",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"number\": \"GRN-001\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Draft sale Ã¢â€ â€™ posted, with on-hand stock and cost journal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/fulfill",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"1b800052-db10-47f9-83b7-43c067d215f4\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Match posted purchase and receipt total; post payable",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/purchase-invoice",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"number\": \"BILL-001\",\n  \"total\": \"20.2500\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Post receivable for fulfilled sale",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/sales-invoice",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"number\": \"INV-001\",\n  \"total\": \"20.2500\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Record bounded invoice payment and journal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/payment",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"invoiceId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"reference\": \"PAY-001\",\n  \"amount\": \"20.2500\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Draft order Ã¢â€ â€™ cancelled",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/cancel",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"direction\": \"purchase\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Reverse uninvoiced receipt when stock and period permit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/reverse-receipt",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"1b800052-db10-47f9-83b7-43c067d215f4\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Return stock and reverse uninvoiced fulfillment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/workflow/reverse-fulfillment",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"1b800052-db10-47f9-83b7-43c067d215f4\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Finance account",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/finance/account",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"4100\",\n  \"name\": \"Other sales\",\n  \"type\": \"REVENUE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Finance period",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/finance/period",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"2027\",\n  \"startsAt\": \"2027-01-01\",\n  \"endsAt\": \"2028-01-01\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Finance close-period",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/finance/close-period",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"periodId\": \"1b800052-db10-47f9-83b7-43c067d215f4\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Finance journal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/finance/journal",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"M-001\",\n  \"effectiveAt\": \"2026-11-30\",\n  \"lines\": [\n    {\n      \"code\": \"1000\",\n      \"debit\": \"10\",\n      \"credit\": \"0\"\n    },\n    {\n      \"code\": \"4000\",\n      \"debit\": \"0\",\n      \"credit\": \"10\"\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Finance reverse-journal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/finance/reverse-journal",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"journalId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"effectiveAt\": \"2026-11-30\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Store an invoice attachment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/integrations/document",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"invoiceId\": \"1b800052-db10-47f9-83b7-43c067d215f4\",\n  \"name\": \"receipt.pdf\",\n  \"content\": \"JVBERi0xLjQK\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Queue synthetic Mailpit delivery",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/integrations/email",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"invoiceId\": \"1b800052-db10-47f9-83b7-43c067d215f4\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Requeue reviewed failed email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/integrations/retry-email",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jobId\": \"1b800052-db10-47f9-83b7-43c067d215f4\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Download a private invoice attachment",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/integrations/documents/1b800052-db10-47f9-83b7-43c067d215f4"
+      }
+    },
+    {
+      "name": "Export scoped invoice lines",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/integrations/invoices/1b800052-db10-47f9-83b7-43c067d215f4/csv"
+      }
+    },
+    {
+      "name": "Read sandbox vendor status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/integrations/vendors/SUP-01"
+      }
+    },
+    {
+      "name": "Read organization-level job history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/integrations/jobs"
+      }
+    },
+    {
+      "name": "Read protected operational metrics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/erp/metrics"
+      }
+    },
+    {
+      "name": "Validate a CSV and post balanced entries",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/erp/integrations/journal-import",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"IMP-01\",\n  \"effectiveAt\": \"2026-11-30\",\n  \"csv\": \"Account,Debit,Credit\\n1000,1,0\\n4000,0,1\"\n}"
+        }
+      }
+    }
+  ]
+}

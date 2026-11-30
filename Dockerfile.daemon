@@ -3,7 +3,8 @@ WORKDIR /erp
 COPY package*.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
-RUN npm ci --omit=dev --no-audit --no-fund
-COPY apps/api/src/worker.ts apps/api/src/
+RUN npm ci --no-audit --no-fund
+COPY apps/api apps/api
+RUN npm run generate
 USER node
 CMD ["node","--import","tsx","apps/api/src/worker.ts"]

@@ -55,3 +55,7 @@ def ready():
 @app.get("/api/v1/capabilities")
 def capabilities():
     return {"data": {"service": "finance-processing", "version": 1}}
+
+from processing import router
+
+app.include_router(router)

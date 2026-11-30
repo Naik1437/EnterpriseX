@@ -2,6 +2,7 @@
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
+import { ErpPanels } from "./erp-panels";
 
 const labels: Record<string, string> = {
   executive: "Executive overview", finance: "Finance", procurement: "Procurement", vendors: "Vendors",
@@ -73,11 +74,12 @@ function Workspace() {
       const response = await fetch("/api/v1/auth/logout", { method: "POST" });
       if (!response.ok) throw new Error();
       queryClient.removeQueries({ queryKey: ["module"] });
+      queryClient.removeQueries({ queryKey: ["erp"] });
       queryClient.setQueryData(["me"], null);
       setSelected(""); setSelectedScope(0);
     } catch { setFeedback("Sign-out failed. Try again."); }
   }
-  if (me.isPending) return <p role="status" className="p-8">Loading workspace…</p>;
+  if (me.isPending) return <p role="status" className="p-8">Loading workspaceâ€¦</p>;
   if (me.isError) return <main className="p-8"><p role="alert">Workspace unavailable.</p><button onClick={() => me.refetch()}>Retry</button></main>;
   if (!me.data) return <main className="grid min-h-screen place-items-center p-6">
     <section className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
@@ -86,7 +88,7 @@ function Workspace() {
         <label>Email<input className="mt-1 w-full rounded-lg border border-slate-300 p-2" name="email" type="email" required autoComplete="username"/></label>
         <label>Password<input className="mt-1 w-full rounded-lg border border-slate-300 p-2" name="password" type="password" required autoComplete="current-password"/></label>
         {feedback && <p role="alert" className="text-red-700">{feedback}</p>}
-        <button disabled={busy} className="rounded-lg bg-blue-700 p-3 font-semibold text-white disabled:opacity-60">{busy ? "Signing in…" : "Sign in"}</button>
+        <button disabled={busy} className="rounded-lg bg-blue-700 p-3 font-semibold text-white disabled:opacity-60">{busy ? "Signing inâ€¦" : "Sign in"}</button>
       </form>
     </section>
   </main>;
@@ -109,12 +111,10 @@ function Workspace() {
       {scopes.length > 1 && <label>Access scope <select value={selectedScope} onChange={e => setSelectedScope(Number(e.target.value))}>
         {scopes.map((scope, index) => <option key={index} value={index}>{scope.warehouseId ?? scope.departmentId ?? scope.branchId ?? "Organization"}</option>)}
       </select></label>}
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
-        {!module && <p>Your account has no assigned modules.</p>}
-        {module && report.isPending && <p role="status">Loading module…</p>}
-        {report.isError && <p role="alert">Module unavailable. <button className="underline" onClick={() => report.refetch()}>Retry</button></p>}
-        {report.isSuccess && report.data.length === 0 && <p>No records are available in this workspace yet.</p>}
-      </section>
+      {!module && <p>Your account has no assigned modules.</p>}
+      {module && report.isPending && <p role="status">Loading module...</p>}
+      {report.isError && <p role="alert">Module unavailable. <button onClick={() => report.refetch()}>Retry</button></p>}
+      {module && report.isSuccess && <ErpPanels key={module + selectedScope} module={module} get={get} admin={me.data.roles.includes("ADMIN")}/>}
     </main>
   </div>;
 }

@@ -1,6 +1,6 @@
 # EnterpriseX ERP
 
-Foundation for Project 08. The workspace provides login and scoped module navigation with empty dashboard states. Business workflow endpoints and financial reporting are scheduled for later implementation.
+Project 08 connects purchase-to-pay, order-to-cash, inventory, accounting and scoped reporting. Use only synthetic data in local testing.
 
 ## Local run
 
@@ -32,3 +32,27 @@ The stack test requires the diagnostic override and the exported synthetic passw
 ## Migration discipline
 
 Make schema changes in a new, reviewed migration. When changing a deployable schema, introduce compatible columns first, backfill, switch readers and writers, then remove obsolete columns in a later release. CI starts an isolated Compose database and reruns migration deployment to check repeat execution. Branch protection, required CI checks and release tags are repository-hosting follow-ups.
+
+## Assessment references
+
+| Assessment | Implementation and evidence |
+|---|---|
+| A01 Frontend | Role-aware dashboard and transactional forms in apps/web/app |
+| A02 Backend | Versioned REST resources in apps/api/src/erp |
+| A03 Database | Prisma schema and additive SQL integrity migrations |
+| A04 Authorization | Role grants, scope policy, limits, self-approval guard and transactional audit |
+| A05 Python processing | [Finance processing examples](docs/finance-processing.md) and pytest |
+| A06 Analytics | Scoped PostgreSQL aggregates passed to private FastAPI |
+| A07 Workflows | [Business rules, ER and request flow](docs/business.md) |
+| A08 Integrations | Mailpit, private PostgreSQL PDF storage, vendor sandbox and CSV import/export |
+| A09 Containers | Baseline Compose, diagnostic override and private dependencies |
+| A10 Git governance | CODEOWNERS, PR template and [release governance](docs/deployment.md) |
+| A11 CI | ERP verification workflow with test, security, migration and deployment configuration checks |
+| A12 Regression | Node tests, Vitest, Supertest, React Testing Library, pytest/HTTPX and Playwright |
+| A13 API documentation | [OpenAPI](docs/openapi.json) and [Postman](docs/EnterpriseX.postman_collection.json) |
+| A14 Deployment | [TLS configuration, monitoring and backup/restore](docs/deployment.md) |
+| A15 Incidents | [Runbook and reproducible incident checks](docs/incidents.md) |
+
+For the consolidated local run on Windows, start the stack with the diagnostic override, seed synthetic data, then run scripts/verify.ps1. Chrome must be available. The script returns the stack to the private baseline. Use the CI workflow for the equivalent Linux command sequence. For the focused capstone, export the local synthetic SEED_PASSWORD and run node --test scripts/erp.test.mjs. The scripted capstone adds uniquely named demo business records. The optional ERP_TEST_MAIL_FAILURE=1 flag stops and restarts only the local EnterpriseX Mailpit container.
+
+See the [traceability matrix](EnterpriseX_Requirement_Traceability_Matrix.md) and [architecture](docs/architecture.md) for current status and cloud limitations.

@@ -35,15 +35,15 @@ async function seed() {
         warehouseId: role === "WAREHOUSE" ? warehouse.id : null,
       };
       const grant = await tx.grant.findFirst({ where: assigned }) ?? await tx.grant.create({ data: assigned });
-      if (role === "MANAGER") {
+      if (role === "MANAGER" || role === "ADMIN") {
         const limit = { organizationId, grantId: grant.id, module: "procurement", currency: "INR" };
         await tx.approvalLimit.upsert({
           where: { organizationId_grantId_module_currency: limit }, create: { ...limit, amount: "50000.0000" }, update: {},
         });
       }
       for (const module of roleModules[role]) {
-        const permission = { role, module, action: "read" };
-        await tx.permission.upsert({ where: { role_module_action: permission }, create: permission, update: {} });
+        for (const action of ["read", "write"]) { const permission = { role, module, action };
+        await tx.permission.upsert({ where: { role_module_action: permission }, create: permission, update: {} }); }
       }
     }
     await tx.product.upsert({
@@ -54,7 +54,13 @@ async function seed() {
       where: { organizationId_code: { organizationId, code: "SUP-01" } },
       create: { organizationId, code: "SUP-01", name: "Demo Packaging Supply" }, update: {},
     });
-    for (const [code, name, type] of [["1000", "Cash", "ASSET"], ["2000", "Payables", "LIABILITY"]] as const) {
+    await tx.customer.upsert({ where: { organizationId_code: { organizationId, code: "CUS-01" } },
+      create: { organizationId, code: "CUS-01", name: "Demo Retail" }, update: {} });
+    const year = new Date().getUTCFullYear();
+    const period = { organizationId, code: String(year) };
+    await tx.financialPeriod.upsert({ where: { organizationId_code: period }, create: { ...period,
+      startsAt: new Date(Date.UTC(year,0,1)), endsAt: new Date(Date.UTC(year+1,0,1)) }, update: {} });
+    for (const [code, name, type] of [["1000", "Cash", "ASSET"], ["2000", "Payables", "LIABILITY"], ["1100","Receivables","ASSET"], ["1200","Inventory","ASSET"], ["2100","Goods received not invoiced","LIABILITY"], ["4000","Sales revenue","REVENUE"], ["5000","Cost of goods sold","EXPENSE"]] as const) {
       await tx.account.upsert({
         where: { organizationId_code: { organizationId, code } }, create: { organizationId, code, name, type }, update: {},
       });

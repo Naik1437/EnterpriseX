@@ -335,6 +335,7 @@ model StockMovement {
   receiptLine    ReceiptLine? @relation("StockMovement_receiptLine", fields: [organizationId, receiptLineId], references: [organizationId, id], onDelete: Restrict)
   quantity       Decimal      @db.Decimal(20, 6)
   unitCost       Decimal      @db.Decimal(20, 4)
+  extendedValue  Decimal?     @db.Decimal(30, 4)
   sourceKey      String
   postedAt       DateTime     @default(now())
 

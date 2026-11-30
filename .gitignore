@@ -12,3 +12,6 @@ coverage/
 *.tsbuildinfo
 .npm-cache/
 *.env.local
+playwright-report/
+test-results/
+*.dump

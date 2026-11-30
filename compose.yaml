@@ -8,6 +8,9 @@ x-api: &api
     DATABASE_URL: postgresql://erp:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/erp?connect_timeout=3&pool_timeout=3
     REDIS_URL: redis://redis:6379
     FINANCE_URL: http://finance:8008
+    MAILPIT_URL: http://mailpit:8025
+    MAILPIT_PASSWORD: ${MAILPIT_PASSWORD:-${POSTGRES_PASSWORD}}
+    FINANCE_SERVICE_KEY: ${FINANCE_SERVICE_KEY:-${JWT_SECRET}}
     JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
     COOKIE_SECURE: ${COOKIE_SECURE:-true}
     WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3008}
@@ -65,8 +68,19 @@ services:
       redis: {condition: service_healthy}
       migrate: {condition: service_completed_successfully}
     mem_limit: 256m
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      MP_SEND_API_AUTH: "erp:${MAILPIT_PASSWORD:-${POSTGRES_PASSWORD}}"
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 100
+    volumes: [mail:/data]
+    networks: [backend]
+    mem_limit: 96m
   finance:
     build: services/finance
+    environment:
+      FINANCE_SERVICE_KEY: ${FINANCE_SERVICE_KEY:-${JWT_SECRET}}
     networks: [backend]
     healthcheck:
       test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8008/readyz')"]
@@ -101,5 +115,6 @@ networks:
   edge: {}
   backend: {internal: true}
 volumes:
+  mail: {}
   postgres: {}
   redis: {}
