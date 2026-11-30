@@ -1,5 +1,9 @@
 import { Redis } from "ioredis";
 
+// Every EnterpriseX key lives under one namespace so a shared Redis never collides with other apps.
+export const redisNamespace = "enterprisex";
+export const bullPrefix = redisNamespace + ":bull";
+
 let connection: Redis | undefined;
 
 export function redisClient() {
