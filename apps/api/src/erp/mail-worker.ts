@@ -44,17 +44,26 @@ export async function deliverEmail(id: string) {
   try {
     const job = await db.backgroundJob.findUniqueOrThrow({ where: { id } });
     const payload = payloadSchema.parse(job.payload);
+    const subject = "Invoice " + payload.number;
+    const text = payload.total + " " + payload.currency + "\nJob " + id;
+    const resendKey = process.env.RESEND_API_KEY;
+    const recipient = process.env.MAIL_TO;
     const origin = process.env.MAILPIT_URL;
     const credential = process.env.MAILPIT_PASSWORD;
-    if (!origin || !credential) throw new Error("Sandbox unavailable");
-    const send = () => fetch(new URL("/api/v1/send", origin), {
+    if (!(resendKey && recipient) && !(origin && credential)) throw new Error("Mail provider unavailable");
+    // Hosted delivery uses Resend; its Idempotency-Key (the job ID) makes a retried send deliver at most once.
+    const send = () => resendKey && recipient ? fetch("https://api.resend.com/emails", {
+      method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + resendKey, "idempotency-key": "invoice-email-" + id },
+      body: JSON.stringify({ from: process.env.MAIL_FROM ?? "EnterpriseX <onboarding@resend.dev>", to: [recipient], subject, text }),
+      signal: AbortSignal.timeout(5000),
+    }) : fetch(new URL("/api/v1/send", origin!), {
       method: "POST", headers: {
         "content-type": "application/json",
-        authorization: "Basic " + Buffer.from("erp:" + credential).toString("base64"),
+        authorization: "Basic " + Buffer.from("erp:" + credential!).toString("base64"),
       },
       body: JSON.stringify({
         From: { Email: "erp@example.test" }, To: [{ Email: "finance@example.test" }],
-        Subject: "Invoice " + payload.number, Text: payload.total + " " + payload.currency + "\nJob " + id,
+        Subject: subject, Text: text,
       }),
       signal: AbortSignal.timeout(3000),
     });
@@ -64,7 +73,7 @@ export async function deliverEmail(id: string) {
       if (response.ok) {
         outcome = "DELIVERED";
         const receipt = await response.json().catch(() => null);
-        providerId = typeof receipt?.ID === "string" ? receipt.ID : null;
+        providerId = typeof receipt?.ID === "string" ? receipt.ID : typeof receipt?.id === "string" ? receipt.id : null;
         break;
       }
       await response.body?.cancel();

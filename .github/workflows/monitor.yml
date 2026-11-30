@@ -1,0 +1,57 @@
+name: Production monitor
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: Probe a missing readiness path to exercise alerting without touching production
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: production-monitor
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BASE_URL: https://enterprisex.vercel.app
+      READY_PATH: ${{ inputs.simulate_failure && '/readyz-simulated-outage' || '/readyz' }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: "Production alert: EnterpriseX health check failing"
+    steps:
+      - name: Probe health, readiness and web
+        id: probe
+        run: |
+          failures=""
+          check() { # name url expected-status body-pattern
+            for attempt in 1 2 3; do
+              code=$(curl -sS -o body.txt -w '%{http_code}' --max-time 15 "$2" || echo 000)
+              if [ "$code" = "$3" ] && grep -q "$4" body.txt; then echo "$1 ok ($code)"; return 0; fi
+              sleep 10
+            done
+            echo "$1 FAILED (last status $code)"; failures="$failures $1:$code"
+          }
+          check health "$BASE_URL/healthz" 200 '"ok"'
+          check readiness "$BASE_URL$READY_PATH" 200 '"ready"'
+          check web "$BASE_URL/" 200 'html'
+          echo "failures=$failures" >> "$GITHUB_OUTPUT"
+      - name: Open or update alert
+        if: steps.probe.outputs.failures != ''
+        run: |
+          body="Detected at $(date -u +%FT%TZ) by run $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID. Failing checks:${{ steps.probe.outputs.failures }}. Runbook: docs/incidents.md."
+          gh label create production-alert --color B60205 --description "Automated production monitor" 2>/dev/null || true
+          open=$(gh issue list --label production-alert --state open --json number -q '.[0].number')
+          if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --title "$TITLE" --label production-alert --assignee "${{ github.repository_owner }}" --body "$body"; fi
+          exit 1
+      - name: Close alert on recovery
+        if: steps.probe.outputs.failures == ''
+        run: |
+          for n in $(gh issue list --label production-alert --state open --json number -q '.[].number'); do
+            gh issue close "$n" --comment "Recovered at $(date -u +%FT%TZ): health, readiness and web checks passed (run $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)."
+          done

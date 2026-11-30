@@ -18,7 +18,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
             }
           }
         }
@@ -32,7 +36,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
             }
           },
           "503": {
@@ -40,7 +48,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/Status"
                 }
               }
             }
@@ -274,7 +282,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -386,7 +398,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -484,7 +500,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -582,7 +602,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -680,7 +704,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -778,7 +806,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -876,7 +908,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -974,7 +1010,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -1072,7 +1112,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -1170,7 +1214,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -1264,7 +1312,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -1408,7 +1460,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -1502,7 +1558,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -1646,7 +1706,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -1740,7 +1804,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -1884,7 +1952,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -1982,7 +2054,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -2080,7 +2156,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -2178,7 +2258,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -2276,7 +2360,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -2374,7 +2462,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -2472,7 +2564,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -2570,7 +2666,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -2668,7 +2768,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
             }
           },
           "400": {
@@ -2764,7 +2868,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -2969,7 +3077,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -3174,7 +3286,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -3334,7 +3450,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -3494,7 +3614,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -3654,7 +3778,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -3816,7 +3944,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -3976,7 +4108,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -4140,7 +4276,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -4304,7 +4444,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -4457,7 +4601,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -4618,7 +4766,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -4778,7 +4930,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -4938,7 +5094,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -5092,7 +5252,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -5246,7 +5410,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -5407,7 +5575,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -5553,7 +5725,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -5726,11 +5902,22 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "202": {
-            "description": "Accepted and recorded"
+            "description": "Accepted and recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
           },
           "400": {
             "description": "Malformed input",
@@ -5841,7 +6028,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -5937,7 +6128,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -6097,7 +6292,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -6234,7 +6433,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -6376,7 +6579,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -6523,7 +6730,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -6670,7 +6881,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -6807,7 +7022,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -6984,7 +7203,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -7126,7 +7349,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -7280,7 +7507,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -7417,7 +7648,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -7546,7 +7781,12 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/pdf": {}
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
             }
           },
           "400": {
@@ -7634,7 +7874,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "text/csv": {}
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
@@ -7722,7 +7966,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -7800,7 +8048,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -7878,7 +8130,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -7974,7 +8230,11 @@
           "200": {
             "description": "Success",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
             }
           },
           "400": {
@@ -8129,6 +8389,54 @@
         "required": [
           "error"
         ]
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "ready",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Envelope": {
+        "type": "object",
+        "properties": {
+          "data": {}
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "page",
+          "hasNext"
+        ],
+        "additionalProperties": false
       }
     }
   }

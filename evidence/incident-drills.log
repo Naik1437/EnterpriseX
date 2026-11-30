@@ -1,0 +1,11 @@
+NOTICE:  drill 1 ledger imbalance: detected 1 unbalanced posted journal(s)
+NOTICE:  drill 1 recovered: detector clean; regression guard rejected a line on a posted journal
+NOTICE:  drill 2 duplicate invoice: rejected by unique index even with triggers bypassed (duplicate key value violates unique constraint "Invoice_one_purchase")
+NOTICE:  drill 2 recovered: duplicate detector reports 0 orders with more than one invoice
+NOTICE:  drill 3 stock valuation: detected 1 receipt movement(s) valued away from the purchase price
+NOTICE:  drill 3 recovered: valuation detector clean; regression guard rejected a stock ledger rewrite
+NOTICE:  drill 4 partial workflow: detected 1 posted order(s) without a receipt
+NOTICE:  drill 4 recovered: order returned to APPROVED so receipt can be redone; regression covered by API atomic receive (scripts/erp.test.mjs)
+NOTICE:  drill 5 inconsistent modules: detected 1 posted invoice(s) with no journal
+NOTICE:  drill 5 recovered: detector clean; deferred integrity trigger rejection is shown below
+NOTICE:  drill 5 regression guard rejected journal-less posted invoice (Invoice total mismatch)
