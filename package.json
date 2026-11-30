@@ -12,5 +12,10 @@
   "overrides": {
     "deepmerge-ts": "8.0.2",
     "effect": "3.22.5"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "typescript-eslint": "^8.74.0"
   }
 }

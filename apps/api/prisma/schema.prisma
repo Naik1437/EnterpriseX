@@ -211,6 +211,7 @@ model Vendor {
   name                 String
   active               Boolean         @default(true)
   purchaseOrder_vendor PurchaseOrder[] @relation("PurchaseOrder_vendor")
+  invoice_vendorParty  Invoice[] @relation("Invoice_vendorParty")
 
   @@unique([organizationId, id])
   @@unique([organizationId, code])
@@ -403,6 +404,9 @@ model Invoice {
   currency            String
   status              DocumentStatus @default(DRAFT)
   total               Decimal        @db.Decimal(20, 4)
+  vendorReference     String?
+  vendorPartyId       String?      @db.Uuid
+  vendorParty         Vendor?      @relation("Invoice_vendorParty", fields: [organizationId, vendorPartyId], references: [organizationId, id], onDelete: NoAction)
   invoiceLine_invoice InvoiceLine[]  @relation("InvoiceLine_invoice")
   payment_invoice     Payment[]      @relation("Payment_invoice")
 

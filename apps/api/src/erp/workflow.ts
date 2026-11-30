@@ -1,25 +1,20 @@
+import { createInvoice } from "./invoicing.js";
+import { settlement } from "./compensation.js";
 import type { Prisma } from "@prisma/client";
-import { z } from "zod";
+
 import { decimal, money, orderTotal, postJournal, stockBalance, sum } from "./ledger.js";
 import { authorize, requireRule, type Actor, type Tx } from "./policy.js";
 
-export const id = z.string().uuid();
-export const reference = z.string().trim().regex(/^[A-Za-z0-9_.-]{1,64}$/);
-export const amount = z.string().regex(/^\d{1,12}(\.\d{1,4})?$/);
-const quantity = z.string().regex(/^\d{1,9}(\.\d{1,6})?$/).refine(value => decimal(value).gt(0));
-export const scopeInput = z.object({ branchId: id, departmentId: id, warehouseId: id });
-export const orderInput = scopeInput.extend({
-  number: reference, partyId: id,
-  lines: z.array(z.object({ productId: id, quantity, unitPrice: amount }).strict()).min(1).max(30),
-}).strict();
+import { orderInput, orderStepInput, paymentInput } from "./schemas.js";
+export { amount, id, reference } from "./schemas.js";
 export const operations = ["purchase", "sale", "submit", "approve", "reject", "receive", "fulfill", "purchase-invoice", "sales-invoice", "payment", "cancel", "reverse-receipt", "reverse-fulfillment"] as const;
 type Operation = typeof operations[number];
 type Context = { tx: Tx; user: Actor; requestId: string };
 
 export async function executeWorkflow({ tx, user, requestId }: Context, operation: Operation, body: unknown) {
   const { organizationId, id: actorId } = user;
-  const audit = (entity: string, entityId: string) => tx.auditRecord.create({
-    data: { organizationId, actorId, entity, entityId, action: operation, requestId },
+  const audit = (entity: string, entityId: string, details?: Prisma.InputJsonObject) => tx.auditRecord.create({
+    data: { organizationId, actorId, entity, entityId, action: operation, requestId, details },
   });
   if (operation === "purchase" || operation === "sale") {
     const { partyId, lines, ...input } = orderInput.parse(body);
@@ -42,14 +37,14 @@ export async function executeWorkflow({ tx, user, requestId }: Context, operatio
     return order;
   }
   if (operation === "payment") {
-    const input = z.object({ invoiceId: id, reference, amount }).strict().parse(body);
+    const input = paymentInput.parse(body);
     const invoice = await tx.invoice.findFirst({ where: { id: input.invoiceId, organizationId }, include: { purchaseOrder: true, salesOrder: true } });
     const order = invoice?.purchaseOrder ?? invoice?.salesOrder;
     requireRule(invoice && order, "NOT_FOUND", 404);
     await authorize(tx, user, "finance", "write", order);
-    const paid = await tx.payment.aggregate({ where: { organizationId, invoiceId: invoice.id }, _sum: { amount: true } });
+    const balance = await settlement(tx, organizationId, invoice.id);
     const value = decimal(input.amount);
-    requireRule(invoice.status === "POSTED" && value.gt(0) && value.plus(paid._sum.amount ?? 0).lte(invoice.total), "INVALID_PAYMENT", 422);
+    requireRule(invoice.status === "POSTED" && value.gt(0) && !balance.credited && value.plus(balance.paid).lte(invoice.total), "INVALID_PAYMENT", 422);
     const payment = await tx.payment.create({ data: { ...input, organizationId, currency: invoice.currency, paidAt: new Date() } });
     await postJournal(tx, organizationId, "PAY:" + payment.id, invoice.currency, invoice.purchaseOrder
       ? [{ code: "2000", debit: value }, { code: "1000", credit: value }]
@@ -58,9 +53,7 @@ export async function executeWorkflow({ tx, user, requestId }: Context, operatio
     return payment;
   }
 
-  const input = z.object({
-    orderId: id, number: reference.optional(), total: amount.optional(), direction: z.enum(["purchase", "sale"]).optional(),
-  }).strict().parse(body);
+  const input = orderStepInput.parse(body);
   const sale = operation === "fulfill" || operation === "sales-invoice" || operation === "reverse-fulfillment" || (operation === "cancel" && input.direction === "sale");
   if (sale) {
     const order = await tx.salesOrder.findFirst({ where: { id: input.orderId, organizationId }, include: { salesLine_order: true } });
@@ -186,24 +179,4 @@ export async function executeWorkflow({ tx, user, requestId }: Context, operatio
   requireRule(order.status === from, "INVALID_STATE");
   await audit("purchase", order.id);
   return tx.purchaseOrder.update({ where: { id: order.id }, data: { status: to } });
-}
-async function createInvoice(
-  tx: Tx, order: { id: string; organizationId: string; currency: string },
-  lines: { line: number; productId: string; quantity: ReturnType<typeof decimal>; unitPrice: ReturnType<typeof decimal> }[],
-  input: { number?: string; total?: string }, purchase: boolean,
-  audit: (entity: string, entityId: string) => Promise<unknown>,
-) {
-  const { organizationId, currency } = order;
-  const total = orderTotal(lines);
-  requireRule(input.number && input.total !== undefined && total.eq(decimal(input.total)), "INVOICE_MISMATCH", 422);
-  const invoice = await tx.invoice.create({ data: {
-    organizationId, currency, number: input.number, total, status: "DRAFT",
-    ...(purchase ? { purchaseOrderId: order.id } : { salesOrderId: order.id }),
-    invoiceLine_invoice: { createMany: { data: lines.map(({ line, productId, quantity, unitPrice }) => ({ line, productId, quantity, unitPrice, tax: 0 } satisfies Prisma.InvoiceLineCreateManyInvoiceInput)) } },
-  } });
-  await postJournal(tx, organizationId, "INV:" + invoice.id, currency, purchase
-    ? [{ code: "2100", debit: total }, { code: "2000", credit: total }]
-    : [{ code: "1100", debit: total }, { code: "4000", credit: total }]);
-  await audit("invoice", invoice.id);
-  return tx.invoice.update({ where: { id: invoice.id }, data: { status: "POSTED" } });
 }

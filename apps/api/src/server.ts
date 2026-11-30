@@ -1,7 +1,9 @@
+import { validateConfig } from "./config.js";
 import { app } from "./app.js";
 import { db } from "./db.js";
 import { disconnectRedis } from "./redis.js";
 
+validateConfig();
 const server = app.listen(Number(process.env.PORT ?? 4008), "0.0.0.0");
 for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.once(signal, () => {

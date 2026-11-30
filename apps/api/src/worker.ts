@@ -1,8 +1,10 @@
+import { validateConfig } from "./config.js";
 import { Queue, Worker } from "bullmq";
 import { Redis } from "ioredis";
 import { db } from "./db.js";
 import { deliverEmail, dispatchEmail } from "./erp/mail-worker.js";
 
+validateConfig(true);
 const url = process.env.REDIS_URL;
 if (!url) throw new Error("REDIS_URL is required");
 const connection = new Redis(url, { maxRetriesPerRequest: null });

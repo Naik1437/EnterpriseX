@@ -1,0 +1,241 @@
+
+> check
+> npm run check --workspaces
+
+
+> check
+> tsc --noEmit
+
+
+> check
+> tsc --noEmit
+
+
+> test
+> npm test -w @enterprisex/api
+
+
+> test
+> tsx --test test/*.test.ts
+
+TAP version 13
+# Subtest: passwords are salted and wrong credentials fail
+ok 1 - passwords are salted and wrong credentials fail
+  ---
+  duration_ms: 286.2057
+  type: 'test'
+  ...
+# Subtest: resource coverage checks each dimension and rejects omitted restrictions
+ok 2 - resource coverage checks each dimension and rejects omitted restrictions
+  ---
+  duration_ms: 0.3591
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 488.1956
+
+ RUN  v5.1.2 C:/Users/neele/EnterpriseX/apps/api
+      Coverage enabled with v8
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  12:52:22
+   Duration  2.34s (import 70%, transform 20%, tests 8%, worker 2%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   12.78 |     3.35 |    8.98 |   13.35 |                   
+ src               |   19.45 |     4.02 |   11.11 |   22.22 |                   
+  access.ts        |      50 |        0 |       0 |      50 | 19-21             
+  app.ts           |   34.83 |     6.89 |   29.41 |   38.88 | ...,62-96,108,110 
+  auth.ts          |   17.24 |        2 |    6.25 |   19.71 | ...92-101,106-115 
+  config.ts        |       0 |        0 |       0 |       0 | 2-10              
+  password.ts      |   11.11 |        0 |       0 |    12.5 | 6-15              
+  redis.ts         |       0 |        0 |       0 |       0 | 6-23              
+  server.ts        |       0 |        0 |       0 |       0 | 6-14              
+  worker.ts        |       0 |        0 |       0 |       0 | 7-35              
+ src/erp           |   10.21 |     3.01 |    8.06 |   10.22 |                   
+  admin.ts         |    4.16 |        0 |       0 |    4.16 | 8-39              
+  compensation.ts  |    3.33 |        0 |       0 |    3.33 | 11-64             
+  finance.ts       |    5.55 |        0 |       0 |    6.25 | 10-59             
+  integrations.ts  |    2.12 |        0 |       0 |    2.22 | 7-63,68-85        
+  invoicing.ts     |       0 |        0 |       0 |       0 | 12-33             
+  ledger.ts        |   36.66 |        0 |   46.15 |   28.57 | 13-39             
+  mail-worker.ts   |    5.35 |    21.87 |   11.11 |    6.97 | 7-18,28-83        
+  policy.ts        |   31.57 |    22.22 |   18.18 |      30 | 14-20,26          
+  ...nciliation.ts |       0 |        0 |       0 |       0 | 6-29              
+  routes.ts        |   12.25 |     1.21 |    2.04 |   13.66 | ...72-277,280-284 
+  schemas.ts       |   88.23 |      100 |       0 |     100 |                   
+  vendor-http.ts   |    5.12 |        0 |       0 |    6.25 | 9-22,27-52        
+  workflow.ts      |    0.77 |        0 |       0 |    0.81 | 15-181            
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 12.78% ( 118/923 )
+Branches     : 3.35% ( 17/506 )
+Functions    : 8.98% ( 16/178 )
+Lines        : 13.35% ( 106/794 )
+================================================================================
+
+ RUN  v5.1.2 C:/Users/neele/EnterpriseX/apps/web
+      Coverage enabled with v8
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  12:52:27
+   Duration  5.72s (environment 78%, import 14%, tests 4%, transform 3%, worker 2%)
+
+ % Coverage report from v8
+----------------|---------|----------|---------|---------|-------------------
+File            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------------|---------|----------|---------|---------|-------------------
+All files       |    12.5 |    10.44 |    7.46 |   13.69 |                   
+ erp-panels.tsx |   20.45 |    14.68 |      10 |   21.49 | 46,56-270         
+ layout.tsx     |       0 |      100 |       0 |       0 | 3-5               
+ page.tsx       |       0 |        0 |       0 |       0 | 1-116             
+----------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 12.5% ( 27/216 )
+Branches     : 10.44% ( 26/249 )
+Functions    : 7.46% ( 5/67 )
+Lines        : 13.69% ( 23/168 )
+================================================================================
+found 0 vulnerabilities
+TAP version 13
+# Subtest: purchase-to-pay and order-to-cash post real accounting and moving-average stock
+not ok 1 - purchase-to-pay and order-to-cash post real accounting and moving-average stock
+  ---
+  duration_ms: 9205.4591
+  type: 'test'
+  location: 'C:\\Users\\neele\\EnterpriseX\\scripts\\erp.test.mjs:29:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"status":409,"error":{"code":"DELIVERY_REQUIRES_REVIEW","requestId":"d082aba5-0231-454a-89e4-9e2288d12637"}}
+    
+    409 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 409
+  operator: 'strictEqual'
+  stack: |-
+    accepted (file:///C:/Users/neele/EnterpriseX/scripts/erp.test.mjs:25:10)
+    TestContext.<anonymous> (file:///C:/Users/neele/EnterpriseX/scripts/erp.test.mjs:135:5)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: journal validation, closed periods and controlled reversal
+ok 2 - journal validation, closed periods and controlled reversal
+  ---
+  duration_ms: 382.403
+  type: 'test'
+  ...
+# Subtest: tenant, branch, department and warehouse data isolation
+ok 3 - tenant, branch, department and warehouse data isolation
+  ---
+  duration_ms: 1518.7729
+  type: 'test'
+  ...
+# Subtest: configured tax, bank reconciliation, credit notes and payment reversals
+ok 4 - configured tax, bank reconciliation, credit notes and payment reversals
+  ---
+  duration_ms: 2038.6453
+  type: 'test'
+  ...
+# Subtest: vendor webhook rejects invalid, stale and conflicting events and deduplicates exact replays
+ok 5 - vendor webhook rejects invalid, stale and conflicting events and deduplicates exact replays
+  ---
+  duration_ms: 157.4349
+  type: 'test'
+  ...
+# Subtest: published services and private finance diagnostic respond
+ok 6 - published services and private finance diagnostic respond
+  ---
+  duration_ms: 238.0959
+  type: 'test'
+  ...
+# Subtest: session rotation, replay revocation, and scoped module permissions
+ok 7 - session rotation, replay revocation, and scoped module permissions
+  ---
+  duration_ms: 1796.0814
+  type: 'test'
+  ...
+# Subtest: login rejects an untrusted origin and throttles repeated credential attempts
+ok 8 - login rejects an untrusted origin and throttles repeated credential attempts
+  ---
+  duration_ms: 1195.3021
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9710.1888
+ Container enterprisex-api-1 Running 
+ Container enterprisex-redis-1 Running 
+ Container enterprisex-web-1 Running 
+ Container enterprisex-db-1 Running 
+ Container enterprisex-proxy-1 Running 
+ Container enterprisex-mailpit-1 Running 
+ Container enterprisex-worker-1 Running 
+ Container enterprisex-finance-1 Recreate 
+ Container enterprisex-finance-1 Recreated 
+ Container enterprisex-finance-1 Starting 
+ Container enterprisex-db-1 Waiting 
+ Container enterprisex-redis-1 Waiting 
+ Container enterprisex-redis-1 Healthy 
+ Container enterprisex-db-1 Healthy 
+ Container enterprisex-migrate-1 Starting 
+ Container enterprisex-finance-1 Started 
+ Container enterprisex-finance-1 Waiting 
+ Container enterprisex-migrate-1 Started 
+ Container enterprisex-migrate-1 Waiting 
+ Container enterprisex-migrate-1 Exited 
+ Container enterprisex-finance-1 Healthy 
+ Container enterprisex-api-1 Waiting 
+ Container enterprisex-api-1 Healthy 
+ Container enterprisex-web-1 Waiting 
+ Container enterprisex-web-1 Healthy 
+ Container enterprisex-api-1 Waiting 
+ Container enterprisex-redis-1 Waiting 
+ Container enterprisex-db-1 Waiting 
+ Container enterprisex-proxy-1 Waiting 
+ Container enterprisex-mailpit-1 Waiting 
+ Container enterprisex-finance-1 Waiting 
+ Container enterprisex-web-1 Waiting 
+ Container enterprisex-worker-1 Waiting 
+ Container enterprisex-migrate-1 Waiting 
+ Container enterprisex-migrate-1 Exited 
+ Container enterprisex-finance-1 Healthy 
+ Container enterprisex-db-1 Healthy 
+ Container enterprisex-proxy-1 Healthy 
+ Container enterprisex-redis-1 Healthy 
+ Container enterprisex-mailpit-1 Healthy 
+ Container enterprisex-worker-1 Healthy 
+ Container enterprisex-web-1 Healthy 
+ Container enterprisex-api-1 Healthy 
+Verification command failed with exit code 1
+At C:\Users\neele\EnterpriseX\scripts\verify.ps1:7 char:39
++ ... EXITCODE) { throw "Verification command failed with exit code $LASTEX ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Verification co...ith exit code 1:String) [], RuntimeException
+    + FullyQualifiedErrorId : Verification command failed with exit code 1
+ 

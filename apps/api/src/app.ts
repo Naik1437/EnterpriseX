@@ -1,3 +1,4 @@
+import { vendorWebhook } from "./erp/vendor-http.js";
 import { randomUUID } from "node:crypto";
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
@@ -23,6 +24,7 @@ app.use((req, res, next) => {
   })));
   next();
 });
+app.use("/api/v1/webhooks/vendor", helmet(), vendorWebhook);
 app.use(helmet(), express.json({ limit: "16kb" }), cookieParser());
 app.get("/healthz", (_, res) => res.json({ status: "ok" }));
 app.get("/readyz", async (_, res) => {
@@ -77,13 +79,27 @@ app.get("/api/v1/modules/:module", async (req, res) => {
     warehouseId ? db.warehouse.count({ where: { id: warehouseId, organizationId, branchId: branchId ?? "00000000-0000-0000-0000-000000000000" } }) : 1,
   ]);
   if (!branch || !department || !warehouse) return res.status(404).json({ error: { code: "SCOPE_NOT_FOUND", requestId: res.locals.requestId } });
-  return res.json({ data: [] });
+  const filters = { organizationId, ...(branchId ? { branchId } : {}),
+    ...(departmentId ? { departmentId } : {}), ...(warehouseId ? { warehouseId } : {}) };
+  const count = await (async () => {
+    switch (module.data) {
+      case "procurement": return db.purchaseOrder.count({ where: filters });
+      case "approvals": return db.purchaseOrder.count({ where: { ...filters, status: "SUBMITTED" } });
+      case "inventory": return db.purchaseOrder.count({ where: { ...filters, status: "APPROVED" } });
+      case "sales": return db.salesOrder.count({ where: filters });
+      case "vendors": return db.vendor.count({ where: { organizationId, active: true } });
+      case "finance": return db.invoice.count({ where: { organizationId, OR: [{ purchaseOrder: filters }, { salesOrder: filters }] } });
+      case "executive": return db.salesOrder.count({ where: filters });
+      case "admin": return branchId || departmentId || warehouseId ? null : db.auditRecord.count({ where: { organizationId } });
+    }
+  })();
+  return res.json({ data: [{ module: module.data, count, scope: target.data }] });
 });
 app.use("/api/v1/erp", erp);
 app.use((_req, res) => res.status(404).json({ error: { code: "NOT_FOUND", requestId: res.locals.requestId } }));
 const errors: ErrorRequestHandler = (err, _req, res, next) => {
   if (res.headersSent) return next(err);
-  if (err instanceof BusinessError || err instanceof z.ZodError || (err instanceof Prisma.PrismaClientKnownRequestError && ["P2002","P2003","P2004","P2020"].includes(err.code))) {
+  if (err instanceof BusinessError || err instanceof z.ZodError || (err instanceof Prisma.PrismaClientKnownRequestError && (["P2002","P2003","P2004","P2020"].includes(err.code) || err.code === "P2010" && ["23505","23503","23514"].includes(String(err.meta?.code))))) {
     const status = err instanceof BusinessError ? err.status : err instanceof z.ZodError ? 400 : 409;
     const code = err instanceof BusinessError ? err.code : err instanceof z.ZodError ? "INVALID_INPUT" : "CONSTRAINT_CONFLICT";
     res.status(status).json({ error: { code, requestId: res.locals.requestId } });

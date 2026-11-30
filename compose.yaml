@@ -8,16 +8,17 @@ x-api: &api
     DATABASE_URL: postgresql://erp:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/erp?connect_timeout=3&pool_timeout=3
     REDIS_URL: redis://redis:6379
     FINANCE_URL: http://finance:8008
+    VENDOR_WEBHOOK_SECRET: ${VENDOR_WEBHOOK_SECRET:?set VENDOR_WEBHOOK_SECRET}
     MAILPIT_URL: http://mailpit:8025
-    MAILPIT_PASSWORD: ${MAILPIT_PASSWORD:-${POSTGRES_PASSWORD}}
-    FINANCE_SERVICE_KEY: ${FINANCE_SERVICE_KEY:-${JWT_SECRET}}
+    MAILPIT_PASSWORD: ${MAILPIT_PASSWORD:?set MAILPIT_PASSWORD}
+    FINANCE_SERVICE_KEY: ${FINANCE_SERVICE_KEY:?set FINANCE_SERVICE_KEY}
     JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
     COOKIE_SECURE: ${COOKIE_SECURE:-true}
     WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3008}
   networks: [backend]
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     environment:
       POSTGRES_USER: erp
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
@@ -31,7 +32,7 @@ services:
     networks: [backend]
     mem_limit: 384m
   redis:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "96mb", "--maxmemory-policy", "noeviction"]
     volumes: [redis:/data]
     healthcheck:
@@ -69,9 +70,9 @@ services:
       migrate: {condition: service_completed_successfully}
     mem_limit: 256m
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:latest@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
     environment:
-      MP_SEND_API_AUTH: "erp:${MAILPIT_PASSWORD:-${POSTGRES_PASSWORD}}"
+      MP_SEND_API_AUTH: "erp:${MAILPIT_PASSWORD:?set MAILPIT_PASSWORD}"
       MP_DATABASE: /data/mailpit.db
       MP_MAX_MESSAGES: 100
     volumes: [mail:/data]
@@ -80,7 +81,8 @@ services:
   finance:
     build: services/finance
     environment:
-      FINANCE_SERVICE_KEY: ${FINANCE_SERVICE_KEY:-${JWT_SECRET}}
+      FINANCE_SERVICE_KEY: ${FINANCE_SERVICE_KEY:?set FINANCE_SERVICE_KEY}
+      FINANCE_DATABASE_URL: postgresql://erp:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/erp
     networks: [backend]
     healthcheck:
       test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8008/readyz')"]
@@ -103,7 +105,7 @@ services:
       retries: 15
     mem_limit: 512m
   proxy:
-    image: nginx:alpine
+    image: nginx:alpine@sha256:b50897d5c7b1aa08067c3d90c5e8b3e47ec4e3c91c91446f67820228f7b41e34
     volumes: ["./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
     ports: ["127.0.0.1:8089:8089"]
     networks: [edge]

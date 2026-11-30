@@ -10,6 +10,7 @@ DECLARE
   product_id uuid;
   journal_id uuid;
   posted_invoice uuid;
+  receipt_movement "StockMovement"%ROWTYPE;
   draft_id uuid := gen_random_uuid();
 BEGIN
   SELECT id INTO STRICT org_id FROM "Organization" WHERE code='DEMO';
@@ -46,13 +47,24 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'Posted invoice lines are immutable' THEN RAISE; END IF;
   END;
+  SELECT * INTO STRICT receipt_movement FROM "StockMovement"
+    WHERE "organizationId"=org_id AND "receiptLineId" IS NOT NULL LIMIT 1;
+  INSERT INTO "StockMovement" (id,"organizationId","warehouseId","productId","receiptLineId",quantity,"unitCost","extendedValue","sourceKey")
+    VALUES (gen_random_uuid(),org_id,receipt_movement."warehouseId",receipt_movement."productId",
+      receipt_movement."receiptLineId",receipt_movement.quantity,receipt_movement."unitCost",999999,'INCIDENT-VALUATION');
+  IF NOT EXISTS (SELECT 1 FROM "StockMovement" m JOIN "ReceiptLine" r ON r.id=m."receiptLineId"
+    JOIN "PurchaseLine" p ON p.id=r."purchaseLineId"
+    WHERE m."sourceKey"='INCIDENT-VALUATION'
+    AND COALESCE(m."extendedValue",ROUND(m.quantity*m."unitCost",4))<>ROUND(r.quantity*p."unitPrice",4)) THEN
+    RAISE EXCEPTION 'Misvaluation detector failed';
+  END IF;
   INSERT INTO "PurchaseOrder" (id,"organizationId","branchId","departmentId","warehouseId","vendorId",number,currency,status)
     VALUES (draft_id,org_id,branch_id,department_id,warehouse_id,vendor_id,'INCIDENT-MISSING-RECEIPT','INR','POSTED');
   IF NOT EXISTS (SELECT 1 FROM "PurchaseOrder" o LEFT JOIN "Receipt" r ON r."orderId"=o.id
                  WHERE o.id=draft_id AND o.status='POSTED' AND r.id IS NULL) THEN
     RAISE EXCEPTION 'Missing receipt detector failed';
   END IF;
-  RAISE NOTICE 'Negative stock rejected; posted journal/invoice lines immutable; inconsistent fixture detected';
+  RAISE NOTICE 'Negative stock rejected; posted journal/invoice lines immutable; misvaluation and inconsistent fixtures detected';
 END;
 $scenario$;
 ROLLBACK;

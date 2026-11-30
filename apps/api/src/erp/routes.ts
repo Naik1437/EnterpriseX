@@ -1,3 +1,8 @@
+import { taxPolicyInput } from "./schemas.js";
+import { adminOperations, manageAccess } from "./admin.js";
+import { fetchVendorStatus } from "./vendor-http.js";
+import { reconcileBank } from "./reconciliation.js";
+import { compensate, compensationOperations } from "./compensation.js";
 import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { Router } from "express";
@@ -135,26 +140,13 @@ erp.get("/records/:dataset", async (req, res) => {
       break;
     }
     case "summary": {
-      const [purchases, sales, invoices, totals] = await db.$transaction([
-        db.purchaseOrder.count({ where: orderScope }), db.salesOrder.count({ where: orderScope }),
-        db.invoice.count({ where: invoiceScope }),
-        db.invoice.aggregate({ where: invoiceScope, _sum: { total: true } }),
-      ], { isolationLevel: "RepeatableRead" });
-      const stockScopes = filters.filter(filter => !filter.departmentId);
-      const conditions = stockScopes.map(filter => Prisma.sql`
-        (${filter.branchId ?? null}::uuid IS NULL OR w."branchId" = ${filter.branchId ?? null}::uuid)
-        AND (${filter.warehouseId ?? null}::uuid IS NULL OR w.id = ${filter.warehouseId ?? null}::uuid)
-      `);
-      const stock = conditions.length ? await db.$queryRaw<{ value: Prisma.Decimal }[]>`
-        SELECT COALESCE(SUM(COALESCE(m."extendedValue",ROUND(m.quantity*m."unitCost",4))),0) AS value
-        FROM "StockMovement" m JOIN "Warehouse" w ON w.id=m."warehouseId" AND w."organizationId"=m."organizationId"
-        WHERE m."organizationId"=${organizationId}::uuid AND (${Prisma.join(conditions.map(condition => Prisma.sql`(${condition})`), " OR ")})
-      ` : [];
-      const input = { purchases, sales, invoices, billed: totals._sum.total?.toFixed(4) ?? "0.0000", stock_value: stock[0]?.value.toFixed(4) ?? null };
-      requireRule(process.env.FINANCE_URL, "REPORTING_UNAVAILABLE", 503);
-      const report = await fetch(new URL("/api/v1/analytics", process.env.FINANCE_URL), {
-        method: "POST", headers: { "content-type": "application/json", "x-service-key": process.env.FINANCE_SERVICE_KEY ?? process.env.JWT_SECRET ?? "" },
-        body: JSON.stringify(input), signal: AbortSignal.timeout(2500),
+      requireRule(process.env.FINANCE_URL && process.env.FINANCE_SERVICE_KEY, "REPORTING_UNAVAILABLE", 503);
+      const input = { organization_id: organizationId, scopes: filters.map(filter => ({
+        branch_id: filter.branchId, department_id: filter.departmentId, warehouse_id: filter.warehouseId,
+      })) };
+      const report = await fetch(new URL("/api/v1/reports/consolidated", process.env.FINANCE_URL), {
+        method: "POST", headers: { "content-type": "application/json", "x-service-key": process.env.FINANCE_SERVICE_KEY },
+        body: JSON.stringify(input), signal: AbortSignal.timeout(4500),
       }).catch(() => null);
       requireRule(report?.ok, "REPORTING_UNAVAILABLE", 503);
       data = [(await report.json()).data];
@@ -196,18 +188,17 @@ erp.post("/finance/:operation", async (req, res) => {
 erp.post("/integrations/journal-import", async (req, res) => {
   const user: Actor = res.locals.user;
   const input = z.object({ reference, effectiveAt: z.iso.date(), csv: z.string().min(20).max(12000) }).strict().parse(req.body);
-  const result = await mutate(user, "integration-journal-import", reference.parse(req.get("idempotency-key")), req.body, async (tx, currentActor) => {
-    await authorize(tx, currentActor, "finance", "write", organizationScope(user.organizationId));
-    requireRule(process.env.FINANCE_URL, "PROCESSING_UNAVAILABLE", 503);
+  const key = reference.parse(req.get("idempotency-key"));
+    await authorize(db, user, "finance", "write", organizationScope(user.organizationId));
+    requireRule(process.env.FINANCE_URL && process.env.FINANCE_SERVICE_KEY, "PROCESSING_UNAVAILABLE", 503);
     const response = await fetch(new URL("/api/v1/journal/import", process.env.FINANCE_URL), {
-      method: "POST", headers: { "content-type": "application/json", "x-service-key": process.env.FINANCE_SERVICE_KEY ?? "" },
+      method: "POST", headers: { "content-type": "application/json", "x-service-key": process.env.FINANCE_SERVICE_KEY! },
       body: JSON.stringify({ csv: input.csv }), signal: AbortSignal.timeout(2500),
     }).catch(() => null);
     requireRule(response && response.status < 500, "PROCESSING_UNAVAILABLE", 503);
     requireRule(response.ok, "INVALID_ACCOUNTING_CSV", 422);
     const { data } = await response.json();
-    return financeWrite(tx, currentActor, "journal", { reference: input.reference, effectiveAt: input.effectiveAt, lines: data }, res.locals.requestId);
-  });
+    const result = await mutate(user, "integration-journal-import", key, req.body, (tx, currentActor) => financeWrite(tx, currentActor, "journal", { reference: input.reference, effectiveAt: input.effectiveAt, lines: data }, res.locals.requestId));
   res.json({ data: result });
 });
 
@@ -229,7 +220,9 @@ erp.get("/integrations/invoices/:id/csv", async (req, res) => {
   res.attachment("invoice.csv").type("text/csv").send(invoiceCsv(invoice));
 });
 erp.get("/integrations/vendors/:code", async (req, res) => {
-  res.json({ data: await vendorMock(db, res.locals.user, reference.parse(req.params.code)) });
+  const vendor = await vendorMock(db, res.locals.user, reference.parse(req.params.code));
+  const remote = await fetchVendorStatus(vendor.vendorCode);
+  res.json({ data: { ...remote, acceptingOrders: vendor.acceptingOrders && remote.acceptingOrders } });
 });
 erp.get("/integrations/jobs", async (_, res) => {
   res.json({ data: await jobs(db, res.locals.user) });
@@ -245,3 +238,48 @@ erp.get("/metrics", async (_, res) => {
   res.json({ data: { jobs: Object.fromEntries(jobs.map(job => [job.state, job._count])), mutationsLast24Hours: audits } });
 });
 
+
+erp.post("/compensation/:operation", async (req, res) => {
+  const operation = z.enum(compensationOperations).parse(req.params.operation);
+  const user: Actor = res.locals.user;
+  const data = await mutate(user, operation, reference.parse(req.get("idempotency-key")), req.body,
+    (tx, currentActor) => compensate(tx, currentActor, operation, req.body, res.locals.requestId));
+  res.json({ data });
+});
+erp.post("/tax-policy", async (req, res) => {
+  const user: Actor = res.locals.user;
+  const { taxRate, matchTolerance } = taxPolicyInput.parse(req.body);
+  const data = await mutate(user, "tax-policy", reference.parse(req.get("idempotency-key")), req.body, async (tx, currentActor) => {
+    await authorize(tx, currentActor, "finance", "write", organizationScope(user.organizationId));
+    await tx.$executeRaw`INSERT INTO "FinancePolicy" ("organizationId","taxRate","matchTolerance")
+      VALUES (${user.organizationId}::uuid,${taxRate}::numeric,${matchTolerance}::numeric)
+      ON CONFLICT ("organizationId") DO UPDATE SET "taxRate"=EXCLUDED."taxRate","matchTolerance"=EXCLUDED."matchTolerance"`;
+    await tx.auditRecord.create({data:{organizationId:user.organizationId,actorId:user.id,entity:"finance-policy",
+      entityId:user.organizationId, action:"configure-tax",requestId:res.locals.requestId}});
+    return { taxRate, matchTolerance };
+  });
+  res.json({ data });
+});
+
+erp.post("/bank-reconciliation", async (req, res) => {
+  const user: Actor = res.locals.user;
+  const data = await mutate(user, "bank-reconciliation", reference.parse(req.get("idempotency-key")), req.body,
+    (tx, currentActor) => reconcileBank(tx, currentActor, req.body, res.locals.requestId));
+  res.json({ data });
+});
+
+erp.get("/access/users", async (_, res) => {
+  const user: Actor = res.locals.user;
+  await authorize(db, user, "admin", "read", organizationScope(user.organizationId));
+  const data = await db.user.findMany({ where: { organizationId: user.organizationId, active: true },
+    take: 100, orderBy: { email: "asc" },
+    select: { id: true, email: true, grant_user: { include: { approvalLimit_grant: true } } } });
+  res.json({ data });
+});
+erp.post("/access/:operation", async (req, res) => {
+  const operation = z.enum(adminOperations).parse(req.params.operation);
+  const user: Actor = res.locals.user;
+  const data = await mutate(user, "access-" + operation, reference.parse(req.get("idempotency-key")), req.body,
+    (tx, currentActor) => manageAccess(tx, currentActor, operation, req.body, res.locals.requestId));
+  res.json({ data });
+});

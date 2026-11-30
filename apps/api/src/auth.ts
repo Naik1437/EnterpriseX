@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Router, type Response } from "express";
 import { jwtVerify, SignJWT } from "jose";
-import { z } from "zod";
+import { loginInput } from "./erp/schemas.js";
 import { db } from "./db.js";
 import { verifyPassword } from "./password.js";
 import { redisClient } from "./redis.js";
@@ -27,7 +27,6 @@ const setAccess = async (res: Response, userId: string, familyId: string) => {
     .setIssuedAt().setExpirationTime("10m").sign(key());
   res.cookie("erp_access", jwt, { ...cookie(), maxAge: 600_000 });
 };
-const credentials = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(128) }).strict();
 
 auth.use((req, res, next) => {
   if (req.method === "POST" && (!process.env.WEB_ORIGIN || !process.env.WEB_ORIGIN.split(",").includes(req.get("origin") ?? ""))) {
@@ -37,7 +36,7 @@ auth.use((req, res, next) => {
   next();
 });
 auth.post("/login", async (req, res) => {
-  const input = credentials.safeParse(req.body);
+  const input = loginInput.safeParse(req.body);
   if (!input.success) return res.status(400).json({ error: { code: "INVALID_INPUT", requestId: res.locals.requestId } });
   key();
   const email = input.data.email.toLowerCase();

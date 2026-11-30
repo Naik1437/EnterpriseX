@@ -56,3 +56,5 @@ Make schema changes in a new, reviewed migration. When changing a deployable sch
 For the consolidated local run on Windows, start the stack with the diagnostic override, seed synthetic data, then run scripts/verify.ps1. Chrome must be available. The script returns the stack to the private baseline. Use the CI workflow for the equivalent Linux command sequence. For the focused capstone, export the local synthetic SEED_PASSWORD and run node --test scripts/erp.test.mjs. The scripted capstone adds uniquely named demo business records. The optional ERP_TEST_MAIL_FAILURE=1 flag stops and restarts only the local EnterpriseX Mailpit container.
 
 See the [traceability matrix](EnterpriseX_Requirement_Traceability_Matrix.md) and [architecture](docs/architecture.md) for current status and cloud limitations.
+
+For final repair controls, reporting definitions, access administration, staging and hosted prerequisites, see [the final repair guide](docs/final-repairs.md).

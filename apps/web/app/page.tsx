@@ -79,7 +79,7 @@ function Workspace() {
       setSelected(""); setSelectedScope(0);
     } catch { setFeedback("Sign-out failed. Try again."); }
   }
-  if (me.isPending) return <p role="status" className="p-8">Loading workspaceâ€¦</p>;
+  if (me.isPending) return <p role="status" className="p-8">Loading workspace...</p>;
   if (me.isError) return <main className="p-8"><p role="alert">Workspace unavailable.</p><button onClick={() => me.refetch()}>Retry</button></main>;
   if (!me.data) return <main className="grid min-h-screen place-items-center p-6">
     <section className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
@@ -88,7 +88,7 @@ function Workspace() {
         <label>Email<input className="mt-1 w-full rounded-lg border border-slate-300 p-2" name="email" type="email" required autoComplete="username"/></label>
         <label>Password<input className="mt-1 w-full rounded-lg border border-slate-300 p-2" name="password" type="password" required autoComplete="current-password"/></label>
         {feedback && <p role="alert" className="text-red-700">{feedback}</p>}
-        <button disabled={busy} className="rounded-lg bg-blue-700 p-3 font-semibold text-white disabled:opacity-60">{busy ? "Signing inâ€¦" : "Sign in"}</button>
+        <button disabled={busy} className="rounded-lg bg-blue-700 p-3 font-semibold text-white disabled:opacity-60">{busy ? "Signing in..." : "Sign in"}</button>
       </form>
     </section>
   </main>;
