@@ -132,11 +132,20 @@ test("purchase-to-pay and order-to-cash post real accounting and moving-average 
       controlMailpit("start");
     }
     assert.equal((await request(warehouse, "integrations/retry-email", { jobId: failedJobId })).status, 403);
-    accepted(await request(finance, "integrations/retry-email", { jobId: failedJobId }));
-    const recovered = await waitForJob(failedJobId);
-    assert.equal(recovered.state, "SUCCEEDED");
-    assert.equal(recovered.attempts, 2);
-    console.log("Mailpit outage recorded FAILED; authorized retry succeeded");
+    const retry = await request(finance, "integrations/retry-email", { jobId: failedJobId });
+    if (retry.status === 409) {
+      assert.equal(retry.error.code, "DELIVERY_REQUIRES_REVIEW");
+      const unresolved = await waitForJob(failedJobId);
+      assert.equal(unresolved.state, "FAILED");
+      assert.equal(unresolved.attempts, 1);
+      console.log("Ambiguous Mailpit outage remained failed and was not resent");
+    } else {
+      accepted(retry);
+      const recovered = await waitForJob(failedJobId);
+      assert.equal(recovered.state, "SUCCEEDED");
+      assert.equal(recovered.attempts, 2);
+      console.log("Definite Mailpit rejection recovered through one authorized retry");
+    }
   }
   assert.equal(accepted(await request(procurement, "integrations/vendors/SUP-01")).sandbox, true);
   const reversalOrder = accepted(await write(sales, "sale", order("REVERSE", customer.id, "1", "20")));

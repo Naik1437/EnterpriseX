@@ -24,13 +24,13 @@ async function record(page: Page, number: string) {
 async function newOrder(page: Page, purchase: boolean, number: string) {
   await page.getByText(purchase ? "Create purchase order" : "Create sales order", { exact: true }).click();
   await page.getByLabel("Order number").fill(number);
-  await page.getByLabel(purchase ? "Vendor" : "Customer", { exact: true }).selectOption({
+  await page.getByRole("combobox", { name: purchase ? "Vendor" : "Customer", exact: true }).selectOption({
     label: purchase ? "Demo Packaging Supply" : "Demo Retail",
   });
-  await page.getByLabel("Branch", { exact: true }).selectOption({ label: "Demo Headquarters" });
-  await page.getByLabel("Department", { exact: true }).selectOption({ label: "Operations" });
-  await page.getByLabel("Warehouse", { exact: true }).selectOption({ label: "Main Warehouse" });
-  await page.getByLabel("Product", { exact: true }).selectOption({ label: "Packing carton" });
+  await page.getByRole("combobox", { name: "Branch", exact: true }).selectOption({ label: "Demo Headquarters" });
+  await page.getByRole("combobox", { name: "Department", exact: true }).selectOption({ label: "Operations" });
+  await page.getByRole("combobox", { name: "Warehouse", exact: true }).selectOption({ label: "Main Warehouse" });
+  await page.getByRole("combobox", { name: "Product", exact: true }).selectOption({ label: "Packing carton" });
   await page.getByLabel("Quantity", { exact: true }).fill(purchase ? "3" : "1");
   await page.getByLabel("Unit price", { exact: true }).fill(purchase ? "10.125" : "20");
   await page.getByRole("button", { name: "Create order", exact: true }).click();
@@ -55,6 +55,7 @@ async function pay(page: Page, invoice: string, payment: string, amount: string)
 test("browser purchase-to-pay and order-to-cash", async ({ page }) => {
   test.skip(!password, "Requires seeded EnterpriseX synthetic credentials");
   test.setTimeout(90_000);
+  page.setDefaultTimeout(12_000);
   const suffix = randomUUID().slice(0,12);
   await test.step("Purchase to pay", async () => {
     const purchase = "UI-PO-" + suffix;

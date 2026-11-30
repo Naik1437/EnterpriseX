@@ -19,3 +19,9 @@ UNION ALL
 SELECT 'posted purchase missing receipt',o.number FROM "PurchaseOrder" o
 LEFT JOIN "Receipt" r ON r."organizationId"=o."organizationId" AND r."orderId"=o.id
 WHERE o.status='POSTED' AND r.id IS NULL;
+
+SELECT m."sourceKey" AS misvalued_receipt FROM "StockMovement" m
+JOIN "ReceiptLine" r ON r.id=m."receiptLineId"
+JOIN "PurchaseLine" p ON p.id=r."purchaseLineId"
+WHERE COALESCE(m."extendedValue",ROUND(m.quantity*m."unitCost",4))<>ROUND(r.quantity*p."unitPrice",4)
+   OR m.quantity<>r.quantity OR m."productId"<>p."productId";

@@ -1,0 +1,303 @@
+
+> check
+> npm run check --workspaces
+
+
+> check
+> tsc --noEmit
+
+
+> check
+> tsc --noEmit
+
+
+> test
+> npm test -w @enterprisex/api
+
+
+> test
+> tsx --test test/*.test.ts
+
+TAP version 13
+# Subtest: passwords are salted and wrong credentials fail
+ok 1 - passwords are salted and wrong credentials fail
+  ---
+  duration_ms: 277.4531
+  type: 'test'
+  ...
+# Subtest: resource coverage checks each dimension and rejects omitted restrictions
+ok 2 - resource coverage checks each dimension and rejects omitted restrictions
+  ---
+  duration_ms: 0.3042
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 500.7842
+
+ RUN  v5.1.2 C:/Users/neele/EnterpriseX/apps/api
+      Coverage enabled with v8
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  12:54:44
+   Duration  1.53s (import 79%, transform 9%, tests 8%, worker 3%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   12.78 |     3.35 |    8.98 |   13.35 |                   
+ src               |   19.45 |     4.02 |   11.11 |   22.22 |                   
+  access.ts        |      50 |        0 |       0 |      50 | 19-21             
+  app.ts           |   34.83 |     6.89 |   29.41 |   38.88 | ...,62-96,108,110 
+  auth.ts          |   17.24 |        2 |    6.25 |   19.71 | ...92-101,106-115 
+  config.ts        |       0 |        0 |       0 |       0 | 2-10              
+  password.ts      |   11.11 |        0 |       0 |    12.5 | 6-15              
+  redis.ts         |       0 |        0 |       0 |       0 | 6-23              
+  server.ts        |       0 |        0 |       0 |       0 | 6-14              
+  worker.ts        |       0 |        0 |       0 |       0 | 7-35              
+ src/erp           |   10.21 |     3.01 |    8.06 |   10.22 |                   
+  admin.ts         |    4.16 |        0 |       0 |    4.16 | 8-39              
+  compensation.ts  |    3.33 |        0 |       0 |    3.33 | 11-64             
+  finance.ts       |    5.55 |        0 |       0 |    6.25 | 10-59             
+  integrations.ts  |    2.12 |        0 |       0 |    2.22 | 7-63,68-85        
+  invoicing.ts     |       0 |        0 |       0 |       0 | 12-33             
+  ledger.ts        |   36.66 |        0 |   46.15 |   28.57 | 13-39             
+  mail-worker.ts   |    5.35 |    21.87 |   11.11 |    6.97 | 7-18,28-83        
+  policy.ts        |   31.57 |    22.22 |   18.18 |      30 | 14-20,26          
+  ...nciliation.ts |       0 |        0 |       0 |       0 | 6-29              
+  routes.ts        |   12.25 |     1.21 |    2.04 |   13.66 | ...72-277,280-284 
+  schemas.ts       |   88.23 |      100 |       0 |     100 |                   
+  vendor-http.ts   |    5.12 |        0 |       0 |    6.25 | 9-22,27-52        
+  workflow.ts      |    0.77 |        0 |       0 |    0.81 | 15-181            
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 12.78% ( 118/923 )
+Branches     : 3.35% ( 17/506 )
+Functions    : 8.98% ( 16/178 )
+Lines        : 13.35% ( 106/794 )
+================================================================================
+
+ RUN  v5.1.2 C:/Users/neele/EnterpriseX/apps/web
+      Coverage enabled with v8
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  12:54:48
+   Duration  2.89s (environment 58%, import 28%, tests 11%, worker 2%, transform 1%)
+
+ % Coverage report from v8
+----------------|---------|----------|---------|---------|-------------------
+File            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------------|---------|----------|---------|---------|-------------------
+All files       |    12.5 |    10.44 |    7.46 |   13.69 |                   
+ erp-panels.tsx |   20.45 |    14.68 |      10 |   21.49 | 46,56-270         
+ layout.tsx     |       0 |      100 |       0 |       0 | 3-5               
+ page.tsx       |       0 |        0 |       0 |       0 | 1-116             
+----------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 12.5% ( 27/216 )
+Branches     : 10.44% ( 26/249 )
+Functions    : 7.46% ( 5/67 )
+Lines        : 13.69% ( 23/168 )
+================================================================================
+found 0 vulnerabilities
+TAP version 13
+# Ambiguous Mailpit outage remained failed and was not resent
+# {"purchase":"PO-ebfb1993-503","payable":"AP-ebfb1993-503","sale":"SO-ebfb1993-503","receivable":"AR-ebfb1993-503","visibleFixtureMovements":2}
+# Subtest: purchase-to-pay and order-to-cash post real accounting and moving-average stock
+ok 1 - purchase-to-pay and order-to-cash post real accounting and moving-average stock
+  ---
+  duration_ms: 10197.2735
+  type: 'test'
+  ...
+# Subtest: journal validation, closed periods and controlled reversal
+ok 2 - journal validation, closed periods and controlled reversal
+  ---
+  duration_ms: 359.5714
+  type: 'test'
+  ...
+# Subtest: tenant, branch, department and warehouse data isolation
+ok 3 - tenant, branch, department and warehouse data isolation
+  ---
+  duration_ms: 1579.4724
+  type: 'test'
+  ...
+# Subtest: configured tax, bank reconciliation, credit notes and payment reversals
+ok 4 - configured tax, bank reconciliation, credit notes and payment reversals
+  ---
+  duration_ms: 1967.1744
+  type: 'test'
+  ...
+# Subtest: vendor webhook rejects invalid, stale and conflicting events and deduplicates exact replays
+ok 5 - vendor webhook rejects invalid, stale and conflicting events and deduplicates exact replays
+  ---
+  duration_ms: 207.5182
+  type: 'test'
+  ...
+# Subtest: published services and private finance diagnostic respond
+ok 6 - published services and private finance diagnostic respond
+  ---
+  duration_ms: 180.1582
+  type: 'test'
+  ...
+# Subtest: session rotation, replay revocation, and scoped module permissions
+ok 7 - session rotation, replay revocation, and scoped module permissions
+  ---
+  duration_ms: 1840.4681
+  type: 'test'
+  ...
+# Subtest: login rejects an untrusted origin and throttles repeated credential attempts
+ok 8 - login rejects an untrusted origin and throttles repeated credential attempts
+  ---
+  duration_ms: 1159.8462
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10671.2238
+....500-line deterministic CSV pair: 0.0209s
+.Report SQL execution 2.309 ms; HTTP 42.5 ms
+.
+=============================== warnings summary ===============================
+../usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.11.18-final-0 _______________
+
+Name            Stmts   Miss  Cover
+-----------------------------------
+main.py            39      2    95%
+processing.py      85     17    80%
+reporting.py       28      3    89%
+-----------------------------------
+TOTAL             152     22    86%
+Coverage JSON written to file /tmp/finance-coverage.json
+6 passed, 1 warning in 1.09s
+BullMQ foundation.ping completed.
+
+> migrate
+> prisma migrate deploy
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "erp", schema "public" at "db:5432"
+
+9 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+BEGIN
+DO
+ROLLBACK
+BEGIN
+DO
+NOTICE:  Negative stock rejected; posted journal/invoice lines immutable; misvaluation and inconsistent fixtures detected
+ROLLBACK
+ reference 
+-----------
+(0 rows)
+
+ organizationId | warehouseId | productId 
+----------------+-------------+-----------
+(0 rows)
+
+ incident | reference 
+----------+-----------
+(0 rows)
+
+ misvalued_receipt 
+-------------------
+(0 rows)
+
+39a99aa2734c5c8a3eb4f4017ff03702bcd0dae0ccaab4bd81c11797849f9e2b
+Restore verified (organizations|invoices|journals|movements): 2|23|98|29
+
+Running 3 tests using 1 worker
+
+(node:3124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Browser synthetic purchase and sale d6718fa7-b86
+  ✓  1 e2e\business.pw.ts:55:1 › browser purchase-to-pay and order-to-cash (9.1s)
+  ✓  2 e2e\workspace.pw.ts:3:1 › warehouse login exposes only its real inventory routes (1.1s)
+  ✓  3 e2e\workspace.pw.ts:21:1 › a manager sees the labeled approval queue and scoped records (666ms)
+
+  3 passed (13.1s)
+ Container enterprisex-api-1 Running 
+ Container enterprisex-proxy-1 Running 
+ Container enterprisex-db-1 Running 
+ Container enterprisex-mailpit-1 Running 
+ Container enterprisex-web-1 Running 
+ Container enterprisex-redis-1 Running 
+ Container enterprisex-worker-1 Running 
+ Container enterprisex-finance-1 Recreate 
+ Container enterprisex-finance-1 Recreated 
+ Container enterprisex-finance-1 Starting 
+ Container enterprisex-redis-1 Waiting 
+ Container enterprisex-db-1 Waiting 
+ Container enterprisex-redis-1 Healthy 
+ Container enterprisex-db-1 Healthy 
+ Container enterprisex-migrate-1 Starting 
+ Container enterprisex-finance-1 Started 
+ Container enterprisex-finance-1 Waiting 
+ Container enterprisex-migrate-1 Started 
+ Container enterprisex-migrate-1 Waiting 
+ Container enterprisex-migrate-1 Exited 
+ Container enterprisex-finance-1 Healthy 
+ Container enterprisex-api-1 Waiting 
+ Container enterprisex-api-1 Healthy 
+ Container enterprisex-web-1 Waiting 
+ Container enterprisex-web-1 Healthy 
+ Container enterprisex-api-1 Waiting 
+ Container enterprisex-finance-1 Waiting 
+ Container enterprisex-proxy-1 Waiting 
+ Container enterprisex-migrate-1 Waiting 
+ Container enterprisex-db-1 Waiting 
+ Container enterprisex-redis-1 Waiting 
+ Container enterprisex-worker-1 Waiting 
+ Container enterprisex-mailpit-1 Waiting 
+ Container enterprisex-web-1 Waiting 
+ Container enterprisex-migrate-1 Exited 
+ Container enterprisex-web-1 Healthy 
+ Container enterprisex-proxy-1 Healthy 
+ Container enterprisex-redis-1 Healthy 
+ Container enterprisex-api-1 Healthy 
+ Container enterprisex-mailpit-1 Healthy 
+ Container enterprisex-finance-1 Healthy 
+ Container enterprisex-worker-1 Healthy 
+ Container enterprisex-db-1 Healthy 
+NAME                    IMAGE                                                                                            COMMAND                  SERVICE   CREATED          STATUS                     PORTS
+enterprisex-api-1       enterprisex-api:local                                                                            "docker-entrypoint.s…"   api       4 minutes ago    Up 3 minutes (healthy)     127.0.0.1:4008->4008/tcp
+enterprisex-db-1        postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d       "docker-entrypoint.s…"   db        10 minutes ago   Up 10 minutes (healthy)    5432/tcp
+enterprisex-finance-1   enterprisex-finance                                                                              "uvicorn main:app --…"   finance   8 seconds ago    Up 6 seconds (healthy)     
+enterprisex-mailpit-1   axllent/mailpit:latest@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e   "/mailpit"               mailpit   10 minutes ago   Up 37 seconds (healthy)    1025/tcp, 1110/tcp, 8025/tcp
+enterprisex-migrate-1   enterprisex-api:local                                                                            "docker-entrypoint.s…"   migrate   4 minutes ago    Exited (0) 3 seconds ago   
+enterprisex-proxy-1     nginx:alpine@sha256:b50897d5c7b1aa08067c3d90c5e8b3e47ec4e3c91c91446f67820228f7b41e34             "/docker-entrypoint.…"   proxy     10 minutes ago   Up 9 minutes               127.0.0.1:8089->8089/tcp
+enterprisex-redis-1     redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe           "docker-entrypoint.s…"   redis     10 minutes ago   Up 10 minutes (healthy)    6379/tcp
+enterprisex-web-1       enterprisex-web                                                                                  "docker-entrypoint.s…"   web       10 minutes ago   Up 9 minutes (healthy)     127.0.0.1:3008->3008/tcp
+enterprisex-worker-1    enterprisex-api:local                                                                            "docker-entrypoint.s…"   worker    4 minutes ago    Up 3 minutes               
+true
