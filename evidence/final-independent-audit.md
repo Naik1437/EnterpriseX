@@ -1,10 +1,10 @@
 # EnterpriseX final independent audit
 
-Audit reviewed the original Project 08 handbook and its 30/25/15/15/15 rubric, all 381 traceability rows, README, relevant source and configuration, recorded local evidence, current hosted Actions evidence, and the latest commit `d66fda660f9413dbf65a19cd7a2e80139da4c428`. Scores below are independent estimates, not evaluator marks.
+Audit reviewed the original Project 08 handbook and its 30/25/15/15/15 rubric, all 381 traceability rows, README, relevant source and configuration, recorded local evidence, current hosted Actions evidence, base commit `d66fda660f9413dbf65a19cd7a2e80139da4c428`, and repair PR head `39e60668587a55c2f899435f16fe68317d44363f`. Scores below are independent estimates, not evaluator marks.
 
 ## Assessment scores
 
-The prior pre-gap-closure estimate was 1,256/1,500 (83.7%). On the later revision, the additional CI, coverage, contract, backup, monitoring, and deployment claims were checked against hosted run `46396947976`, its uploaded artifacts, and read-only production probes. The revised evidence-based estimate is 1,302/1,500 (86.8%).
+The prior pre-gap-closure estimate was 1,256/1,500 (83.7%). On the later revision, the additional CI, coverage, contract, backup, monitoring, and deployment claims were checked against hosted runs `46396947976` and `46405519647`, their artifacts, and read-only production probes. The revised evidence-based estimate is 1,302/1,500 (86.8%).
 
 | Assessment | Mark | Main deduction |
 |---|---:|---|
@@ -40,13 +40,13 @@ The prior pre-gap-closure estimate was 1,256/1,500 (83.7%). On the later revisio
 
 ## Test and security evidence
 
-Current hosted CI run: https://github.com/Naik1437/EnterpriseX/actions/runs/46396947976, for the exact `d66fda6` main SHA. `lint`, `security`, `unit`, `integration-build-e2e`, and `deploy-production` succeeded. Artifacts recorded 55 passing test executions, zero failures, and zero skipped tests. Six API contract cases execute in both the unit and live-contract jobs, yielding 49 distinct cases. Breakdown: Node 2, API unit 6, web/RTL 17, integration 8, pytest/HTTPX 6, live API contract 13, and Playwright 3.
+The final repair PR CI run is https://github.com/Naik1437/EnterpriseX/actions/runs/46405519647 for `39e6066`. `lint`, `security`, `unit`, and `integration-build-e2e` succeeded; production jobs were correctly skipped on the PR event. Artifacts recorded 55 passing test executions, zero failures, and zero skipped tests. Six API contract cases execute in both the unit and live-contract jobs, yielding 49 distinct cases. Breakdown: Node 2, API unit 6, web/RTL 17, integration 8, pytest/HTTPX 6, live API contract 13, and Playwright 3. The base main push run for `d66fda6` also passed `deploy-production`.
 
-Coverage from the run: API 75.0% lines, web 90.47% lines, and Python 86% lines. The secret-pattern scan and Python audit passed with no known Python vulnerabilities. The first npm audit found one moderate Ajv ReDoS advisory, GHSA-2g4f-4pwh-qvx6. A compatible lockfile-only repair updated Ajv to 8.20.0; the subsequent npm audit reported zero vulnerabilities. The focused PR pipeline will validate the patched lockfile on its own SHA before merge.
+Coverage from the run: API 75.0% lines, web 90.47% lines, and Python 86% lines. The secret-pattern scan passed. The first npm audit found one moderate Ajv ReDoS advisory, GHSA-2g4f-4pwh-qvx6. A compatible lockfile-only repair updated Ajv to 8.20.0; the PR security job then reported zero npm vulnerabilities and no known Python vulnerabilities.
 
 ## Deployment and data verification
 
-The hosted production deployment job succeeded for `d66fda6`. Read-only probes returned `/healthz` 200 and `/` 200. One initial `/readyz` request returned 503; a subsequent request returned `{"status":"ready"}` and the production monitor recovery run succeeded. A monitor failure run was deliberately simulated against a missing path; it did not inject a production fault.
+The hosted production deployment job succeeded for base main `d66fda6`. Read-only probes returned `/healthz` 200 and `/` 200. One initial `/readyz` request returned 503; a subsequent request returned `{"status":"ready"}` and the production monitor recovery run succeeded. A monitor failure run was deliberately simulated against a missing path; it did not inject a production fault. The repair PR made no business-runtime changes, and its production job was skipped until merge.
 
 The CI integration job used an isolated database and passed purchase-to-pay, order-to-cash, authorization, journal, tax/reconciliation, idempotency, webhook, rollback, incident and Playwright checks. Earlier recorded production evidence covers both business workflows, but this audit did not replay mutating transactions against production. Cloud backup evidence records an encrypted Neon dump restored in a disposable isolated container, matching 12 table counts and zero unbalanced journals. No production data was mutated by this audit.
 
