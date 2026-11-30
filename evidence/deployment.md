@@ -1,5 +1,7 @@
 # Hosted CI and Vercel deployment evidence
 
+> **Historical snapshot:** this page records the earlier `f26ca12` deployment state. Its statements that hosted CI, production deployment, cloud backup, and monitoring were still open have been superseded. Use [the gap-closure record](gap-closure.md) for the current `d66fda6` CI/CD, production, monitoring, backup, coverage, contract, and incident evidence. The private-networking and hosted-email blockers remain current.
+
 Recorded 2026-11-30 from CLI output. Secrets were generated locally and set directly as Vercel environment variables. None are in the repository.
 
 ## GitHub governance

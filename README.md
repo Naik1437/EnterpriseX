@@ -35,7 +35,7 @@ The stack test requires the diagnostic override and the exported synthetic passw
 - API base: https://enterprisex.vercel.app/api/v1
 - CI: https://github.com/Naik1437/EnterpriseX/actions
 
-Production runs on Vercel Hobby. It uses Next.js, Express and FastAPI services and the `erp-worker` Daemon (Public Beta), with a free Neon PostgreSQL and a free shared Redis under the `enterprisex:` key namespace. To redeploy, set the variables listed in deploy/cloud.env.example with `vercel env add`, apply migrations with `prisma migrate deploy` against the direct (unpooled) Neon URL, then run `vercel deploy --prod`. The FastAPI reporting connection must use the direct Neon endpoint, because the pooler rejects the `statement_timeout` startup option. Results and limitations are in [evidence/deployment.md](evidence/deployment.md).
+Production runs on Vercel Hobby. It uses Next.js, Express and FastAPI services and the `erp-worker` Daemon (Public Beta), with a free Neon PostgreSQL and a free shared Redis under the `enterprisex:` key namespace. To redeploy, set the variables listed in deploy/cloud.env.example with `vercel env add`, apply migrations with `prisma migrate deploy` against the direct (unpooled) Neon URL, then run `vercel deploy --prod`. The FastAPI reporting connection must use the direct Neon endpoint, because the pooler rejects the `statement_timeout` startup option. Current CI/deployment verification and limitations are in [evidence/gap-closure.md](evidence/gap-closure.md); the earlier [deployment snapshot](evidence/deployment.md) is historical.
 
 ## Migration discipline
 
