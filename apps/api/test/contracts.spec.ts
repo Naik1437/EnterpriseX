@@ -1,3 +1,4 @@
+import { classifyMailError } from "../src/erp/mail-worker.js";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app.js";
@@ -24,5 +25,15 @@ describe("ledger money", () => {
   it("uses exact decimals and rounds at the line boundary", () => {
     expect(money(decimal("0.00005")).toFixed(4)).toBe("0.0001");
     expect(orderTotal([{ quantity: decimal("6"), unitPrice: decimal("10.1250") }]).toFixed(4)).toBe("60.7500");
+  });
+});
+
+describe("mail uncertainty", () => {
+  it("permits a controlled retry after a definite connection refusal", () => {
+    expect(classifyMailError(new TypeError("network failure", { cause: { code: "ECONNREFUSED" } }))).toBe("REJECTED");
+  });
+  it("leaves connection resets and elapsed deadlines for review", () => {
+    expect(classifyMailError(new TypeError("network failure", { cause: { code: "ECONNRESET" } }))).toBe("UNCERTAIN");
+    expect(classifyMailError(new DOMException("Deadline", "TimeoutError"))).toBe("UNCERTAIN");
   });
 });

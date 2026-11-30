@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { authorize, requireRule, type Actor, type Tx } from "./policy.js";
-import { id } from "./workflow.js";
+import { documentInput, id } from "./schemas.js";
 
 export async function authorizedInvoice(tx: Tx, user: Actor, invoiceId: string, action: string) {
   const invoice = await tx.invoice.findFirst({ where: { organizationId: user.organizationId, id: invoiceId },
@@ -12,10 +12,7 @@ export async function authorizedInvoice(tx: Tx, user: Actor, invoiceId: string, 
   return invoice;
 }
 
-export const documentInput = z.object({
-  invoiceId: id, name: z.string().regex(/^[A-Za-z0-9_.-]{1,80}\.pdf$/i),
-  content: z.string().max(10924).regex(/^[A-Za-z0-9+/]+={0,2}$/),
-}).strict();
+
 export async function saveDocument(tx: Tx, user: Actor, body: unknown, requestId: string) {
   const input = documentInput.parse(body);
   await authorizedInvoice(tx, user, input.invoiceId, "write");
@@ -59,6 +56,8 @@ export async function retryEmail(tx: Tx, user: Actor, body: unknown, requestId: 
   const job = await tx.backgroundJob.findFirst({ where: { id: jobId, organizationId, kind: "invoice-email", state: "FAILED" } });
   requireRule(job, "JOB_NOT_RETRYABLE");
   await authorizedInvoice(tx, user, job.key, "write");
+  const [delivery] = await tx.$queryRaw<{ state: string }[]>`SELECT state FROM "EmailDelivery" WHERE "jobId"=${jobId}::uuid`;
+  requireRule(delivery?.state === "REJECTED", "DELIVERY_REQUIRES_REVIEW");
   await tx.backgroundJob.update({ where: { id: job.id }, data: { state: "QUEUED" } });
   await tx.auditRecord.create({ data: { organizationId, actorId: user.id, entity: "job", entityId: jobId, action: "retry-email", requestId } });
   return { id: jobId, state: "QUEUED" };

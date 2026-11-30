@@ -1,0 +1,10 @@
+services:
+  api:
+    ports: !override ["127.0.0.1:14008:4008"]
+    environment:
+      WEB_ORIGIN: ${STAGING_ORIGIN:?set STAGING_ORIGIN}
+  web:
+    ports: !override ["127.0.0.1:13008:3008"]
+  proxy:
+    ports: !override ["127.0.0.1:18089:8089"]
+

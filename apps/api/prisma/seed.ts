@@ -8,8 +8,8 @@ async function seed() {
     throw new Error("Synthetic seed requires explicit opt-in and a password of at least 12 characters");
   }
   const passwordHash = await hashPassword(password);
-  await db.$transaction(async tx => {
-    const data = { code: "DEMO", name: "EnterpriseX Demonstration", currency: "INR" };
+  for (const fixture of ["DEMO", "DEMO-B"]) await db.$transaction(async tx => {
+    const data = { code: fixture, name: fixture === "DEMO" ? "EnterpriseX Demonstration" : "Second Synthetic Organization", currency: "INR" };
     const { id: organizationId } = await tx.organization.upsert({ where: { code: data.code }, create: data, update: {} });
     const branch = await tx.branch.upsert({
       where: { organizationId_code: { organizationId, code: "HQ" } },
@@ -24,8 +24,20 @@ async function seed() {
       where: { organizationId_branchId_code: branchScope },
       create: { ...branchScope, name: "Main Warehouse" }, update: {},
     });
+    const alternate = { organizationId, branchId: branch.id, code: "ALT" };
+    await tx.department.upsert({ where: { organizationId_branchId_code: alternate },
+      create: { ...alternate, name: "Alternate Department" }, update: {} });
+    await tx.warehouse.upsert({ where: { organizationId_branchId_code: alternate },
+      create: { ...alternate, name: "Alternate Warehouse" }, update: {} });
+    const regional = await tx.branch.upsert({ where: { organizationId_code: { organizationId, code: "REG" } },
+      create: { organizationId, code: "REG", name: "Regional Office" }, update: {} });
+    const regionalScope = { organizationId, branchId: regional.id, code: "OPS" };
+    await tx.department.upsert({ where: { organizationId_branchId_code: regionalScope },
+      create: { ...regionalScope, name: "Regional Operations" }, update: {} });
+    await tx.warehouse.upsert({ where: { organizationId_branchId_code: regionalScope },
+      create: { ...regionalScope, name: "Regional Warehouse" }, update: {} });
     for (const role of Object.keys(roleModules) as (keyof typeof roleModules)[]) {
-      const email = role.toLowerCase() + "@example.test";
+      const email = (fixture === "DEMO" ? "" : "other-") + role.toLowerCase() + "@example.test";
       const user = await tx.user.upsert({ where: { email }, create: { email, passwordHash, organizationId }, update: {} });
       if (user.organizationId !== organizationId) throw new Error("Synthetic email belongs to another organization");
       const assigned = {
@@ -60,7 +72,7 @@ async function seed() {
     const period = { organizationId, code: String(year) };
     await tx.financialPeriod.upsert({ where: { organizationId_code: period }, create: { ...period,
       startsAt: new Date(Date.UTC(year,0,1)), endsAt: new Date(Date.UTC(year+1,0,1)) }, update: {} });
-    for (const [code, name, type] of [["1000", "Cash", "ASSET"], ["2000", "Payables", "LIABILITY"], ["1100","Receivables","ASSET"], ["1200","Inventory","ASSET"], ["2100","Goods received not invoiced","LIABILITY"], ["4000","Sales revenue","REVENUE"], ["5000","Cost of goods sold","EXPENSE"]] as const) {
+    for (const [code, name, type] of [["1000", "Cash", "ASSET"], ["2000", "Payables", "LIABILITY"], ["1100","Receivables","ASSET"], ["1200","Inventory","ASSET"], ["2100","Goods received not invoiced","LIABILITY"], ["4000","Sales revenue","REVENUE"], ["5000","Cost of goods sold","EXPENSE"], ["1300","Recoverable input tax","ASSET"], ["2200","Output tax payable","LIABILITY"]] as const) {
       await tx.account.upsert({
         where: { organizationId_code: { organizationId, code } }, create: { organizationId, code, name, type }, update: {},
       });

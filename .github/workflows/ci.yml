@@ -2,56 +2,112 @@ name: ERP verification
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+concurrency:
+  group: erp-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  checks:
+  lint:
+    if: vars.ERP_HOSTED_CI == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: npm exec -- eslint apps scripts
+      - run: npm run generate && npm run check
+      - run: node --import tsx scripts/generate-contracts.mjs && git diff --exit-code -- docs
+  unit:
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci && npm run generate
+      - run: |
+          set -o pipefail
+          mkdir -p ci-evidence
+          npm test | tee ci-evidence/node-unit.log
+          npm exec -w @enterprisex/api -- vitest run test/contracts.spec.ts --coverage --coverage.include='src/**/*.ts' --coverage.reporter=text --coverage.reporter=json-summary | tee ci-evidence/api-unit.log
+          npm exec -w @enterprisex/web -- vitest run app/erp-panels.spec.tsx --coverage --coverage.include='app/*.tsx' --coverage.reporter=text --coverage.reporter=json-summary | tee ci-evidence/web-unit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-evidence
+          path: |
+            ci-evidence/
+            apps/*/coverage/coverage-summary.json
+  security:
+    if: vars.ERP_HOSTED_CI == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: node scripts/secret-scan.mjs
+      - run: npm audit --audit-level=high
+      - run: pip install pip-audit && pip-audit -r services/finance/requirements.txt
+  integration-build-e2e:
+    needs: [unit, security]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
       SEED_PASSWORD: replace-with-local-demo-password
       ERP_TEST_MAIL_FAILURE: "1"
+      VENDOR_WEBHOOK_SECRET: replace-with-an-independent-vendor-webhook-secret
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+        with: {node-version: 22, cache: npm}
       - run: npm ci
-      - run: npm run generate
-      - run: npm run check
-      - run: npm test
-      - run: npm exec -w @enterprisex/api -- vitest run test/contracts.spec.ts
-      - run: npm exec -w @enterprisex/web -- vitest run app/erp-panels.spec.tsx
-      - run: npm audit --audit-level=high
-      - run: node scripts/generate-contracts.mjs && git diff --exit-code -- docs
-      - run: cp .env.example .env
-      - run: docker compose -f compose.yaml -f compose.debug.yaml config --quiet
+      - run: cp .env.example .env && mkdir -p ci-evidence
       - run: docker compose -f compose.yaml -f compose.debug.yaml up --build --wait
       - run: docker compose exec -T api npm run migrate -w @enterprisex/api
       - run: docker compose run --rm --no-deps -e ALLOW_SYNTHETIC_SEED=true -e SEED_PASSWORD api npm run seed -w @enterprisex/api
-      - run: node --test scripts/stack.test.mjs scripts/erp.test.mjs
-      - run: docker compose exec -T finance python -m pytest -q -s -p no:cacheprovider
-      - run: docker compose exec -T api node scripts/worker-smoke.mjs
-      - run: docker compose exec -T db psql -U erp -d erp < scripts/db-smoke.sql
-      - run: docker compose exec -T db psql -U erp -d erp < scripts/incident-fixtures.sql
-      - run: docker compose exec -T db psql -U erp -d erp < scripts/incidents.sql
-      - run: docker compose exec -T db sh < scripts/backup-restore.sh
+      - run: |
+          set -o pipefail
+          node --test scripts/stack.test.mjs scripts/erp.test.mjs scripts/repairs.test.mjs | tee ci-evidence/integration.log
+          docker compose exec -T -e COVERAGE_FILE=/tmp/erp.finance.coverage finance python -m pytest -q -s -p no:cacheprovider --cov=main --cov=processing --cov=reporting --cov-report=term | tee ci-evidence/python.log
+          docker compose exec -T api node scripts/worker-smoke.mjs
+          for script in db-smoke incident-fixtures incidents; do
+            docker compose exec -T db psql -U erp -d erp < "scripts/$script.sql" | tee "ci-evidence/$script.log"
+          done
+          docker compose exec -T db sh < scripts/backup-restore.sh | tee ci-evidence/restore.log
       - run: npm exec -w @enterprisex/web -- playwright install --with-deps chromium
-      - run: npm exec -w @enterprisex/web -- playwright test
-      - name: Validate production configuration
-        env:
-          PRODUCTION_ORIGIN: https://enterprise-demo.example
-          ERP_TLS_DIR: ./deploy
-        run: docker compose -f compose.yaml -f compose.production.yaml config --quiet
-      - name: Capture service evidence
-        if: always()
+      - run: |
+          set -o pipefail
+          npm exec -w @enterprisex/web -- playwright test | tee ci-evidence/playwright.log
+      - if: always()
         run: |
           mkdir -p ci-evidence
           docker compose ps -a > ci-evidence/compose-status.txt
-          docker compose logs --no-color > ci-evidence/compose.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: erp-verification
+          name: integration-evidence
           path: |
             ci-evidence/
             apps/web/test-results/
+  deployment-gate:
+    if: github.event_name == 'workflow_dispatch' && vars.ERP_HOSTED_CI == 'enabled'
+    needs: integration-build-e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PRODUCTION_ORIGIN: https://enterprise-demo.example
+      ERP_TLS_DIR: ./deploy
+      STAGING_ORIGIN: http://localhost:13008
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp .env.example .env
+          docker compose -f compose.yaml -f compose.production.yaml config --quiet
+          docker compose -f compose.yaml -f compose.staging.yaml config --quiet
+

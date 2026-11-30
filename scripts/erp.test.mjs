@@ -38,7 +38,7 @@ test("purchase-to-pay and order-to-cash post real accounting and moving-average 
   const vendor = (await list(procurement, "vendor", "Demo Packaging"))[0];
   const customer = (await list(sales, "customer", "Demo Retail"))[0];
   const product = accepted(await request(admin, "records/product", { code: "SKU-" + suffix, name: "Workflow " + suffix }));
-  const scope = { branchId: branch.id, departmentId: branch.departments[0].id, warehouseId: branch.warehouses[0].id };
+  const scope = { branchId: branch.id, departmentId: branch.departments.find(group => group.code === "OPS").id, warehouseId: branch.warehouses.find(group => group.code === "OPS").id };
   const order = (number, partyId, units, unitPrice) => ({
     ...scope, number: number + "-" + suffix, partyId, lines: [{ productId: product.id, quantity: units, unitPrice }],
   });

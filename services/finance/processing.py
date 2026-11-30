@@ -123,3 +123,11 @@ def import_csv(input: ImportCSV):
         raise HTTPException(422, "UNBALANCED_JOURNAL")
     return {"data": [{"code": entry.account, "debit": format(entry.debit, ".4f"),
                       "credit": format(entry.credit, ".4f")} for entry in entries]}
+
+
+@router.get("/vendor/{code}")
+def sandbox_vendor(code: str):
+    import re
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", code):
+        raise HTTPException(400, "INVALID_VENDOR_CODE")
+    return {"data": {"sandbox": True, "vendorCode": code, "acceptingOrders": not code.startswith("OFFLINE-")}}
