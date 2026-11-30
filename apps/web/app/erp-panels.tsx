@@ -12,7 +12,7 @@ const tables: Record<string, string[]> = {
   executive: ["summary"], admin: ["audit", "product", "vendor", "customer", "journal", "account", "period"],
 };
 const titles: Record<string, string> = {
-  purchase: "Purchase orders", sale: "Sales orders", receiving: "Awaiting receipt", fulfillment: "Awaiting fulfillment",
+  approvals: "Pending approvals", purchase: "Purchase orders", sale: "Sales orders", receiving: "Awaiting receipt", fulfillment: "Awaiting fulfillment",
   "billable-purchase": "Received purchases", "billable-sale": "Fulfilled sales", invoice: "Invoices", stock: "Stock ledger",
   payment: "Payments", vendor: "Vendors", customer: "Customers", product: "Products",
   account: "Chart of accounts", period: "Financial periods", audit: "Audit history", journal: "Journals", summary: "Business metrics",
@@ -52,7 +52,7 @@ export function ErpPanels({ module, get, admin }: { module: string; get: Request
       {active !== "summary" && <label className="mt-3 block max-w-md">Filter records
         <input className={inputClass} value={filter} onChange={event => { setFilter(event.target.value); reset(); }}/>
       </label>}
-      {query.isPending && <p role="status" className="mt-4">Loading recordsÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</p>}
+      {query.isPending && <p role="status" className="mt-4">Loading recordsÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦</p>}
       {query.isError && <div role="alert" className="mt-4"><p>{query.error.message}</p><button className={buttonClass} onClick={() => query.refetch()}>Retry</button></div>}
       {query.isSuccess && !rows.length && <p className="mt-4">No records match this view.</p>}
       {active === "summary" && rows[0] && <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">{Object.entries(rows[0]).map(([key, value]) =>
@@ -63,7 +63,7 @@ export function ErpPanels({ module, get, admin }: { module: string; get: Request
       {active !== "summary" && !!rows.length && <ul className="mt-4 divide-y divide-slate-200">{rows.map(row =>
         <li key={text(row.id)} className="flex flex-wrap items-center justify-between gap-2 py-3">
           <div><p className="font-medium">{itemLabel(row)}</p>
-          <p className="text-sm text-slate-600">{[row.status, row.total, row.amount, row.quantity, row.type, row.action].map(text).filter(Boolean).join(" Ãƒâ€šÃ‚Â· ")}</p></div>
+          <p className="text-sm text-slate-600">{[row.status, row.total, row.amount, row.quantity, row.type, row.action].map(text).filter(Boolean).join(" ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ")}</p></div>
           <button className={buttonClass} aria-expanded={selected?.id === row.id} onClick={() => setSelected(selected?.id === row.id ? undefined : row)}>Details</button>
         </li>)}</ul>}
       {admin && ["period", "journal", "account"].includes(active) && <FinanceForm dataset={active}/>}
@@ -133,7 +133,7 @@ function OrderForm({ direction, get }: { direction: string; get: Requester }) {
   };
   return <details className="rounded-xl border border-slate-200 bg-white p-5">
     <summary className="cursor-pointer font-semibold">Create {direction === "purchase" ? "purchase" : "sales"} order</summary>
-    {lists.isPending && <p role="status">Loading order optionsÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</p>}
+    {lists.isPending && <p role="status">Loading order optionsÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦</p>}
     {lists.isError && <p role="alert">{lists.error.message}</p>}
     {lists.isSuccess && <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={save}>
       <label>Order number<input className={inputClass} name="number" required maxLength={64} pattern="[A-Za-z0-9_.-]+"/></label>
@@ -176,7 +176,7 @@ function RecordDetail({ dataset, row, close, admin }: { dataset: string; row: Ro
       onClick={() => { if (window.confirm("Close this period permanently?")) operations.mutate({
         path: "/finance/close-period", body: { periodId: row.id },
       }, { onSuccess: close }); }}>Close period</button>}
-    {lines.length > 0 && <ul className="mt-3">{lines.map((line, index) => <li key={index}>{text(line.quantity || line.debit)} ÃƒÆ’Ã¢â‚¬â€ {text(line.unitPrice || line.credit)}</li>)}</ul>}
+    {lines.length > 0 && <ul className="mt-3">{lines.map((line, index) => <li key={index}>{text(line.quantity || line.debit)} ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â {text(line.unitPrice || line.credit)}</li>)}</ul>}
     {!!actions.length && <form className="mt-4 grid gap-3" onSubmit={event => {
       event.preventDefault();
       const action = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value");

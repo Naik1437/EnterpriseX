@@ -37,3 +37,5 @@ The final baseline had healthy web, API, FastAPI, PostgreSQL, Redis and Mailpit.
 ## Evidence limits
 
 Playwright exercised the warehouse workspace, product filter and logout. Other role workflows were exercised via the HTTP integration suite. No browser recording, hosted CI, cloud deployment, branch protection, human review or cloud HTTPS evidence was collected. The production TLS config requires an operator certificate. The scope of the dependency scan was npm. See [business limitations](../docs/business.md) and [incident runbook](../docs/incidents.md).
+
+The manager approval queue received an accessible label in a follow-up. The production web image rebuilt and returned healthy. A targeted Playwright rerun passed 2 of 2 cases, covering the warehouse mobile test and the added manager approval workspace test.

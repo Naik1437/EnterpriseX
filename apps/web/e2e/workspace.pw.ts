@@ -17,3 +17,16 @@ test("warehouse login exposes only its real inventory routes", async ({ page }) 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
+
+test("a manager sees the labeled approval queue and scoped records", async ({ page }) => {
+  test.skip(!process.env.SEED_PASSWORD, "Requires the synthetic seed password");
+  await page.goto("http://localhost:3008");
+  await page.getByLabel("Email").fill("manager@example.test");
+  await page.getByLabel("Password").fill(process.env.SEED_PASSWORD!);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  const navigation = page.getByRole("navigation", { name: "ERP modules" });
+  await navigation.getByRole("button", { name: "Approvals", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Pending approvals" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pending approvals" })).toBeVisible();
+  await expect(page.getByLabel("Filter records")).toBeVisible();
+});
