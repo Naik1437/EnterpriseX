@@ -1,0 +1,8 @@
+dump_started=20261130T085420Z
+dump_bytes=174737
+dump_sha256=47744c865ae6b00d4d82b4c463231986c000092298fa5bc44fb0c83ba674b6c0
+restore_counts=match
+"Organization"=2 "User"=12 "PurchaseOrder"=4 "Receipt"=2 "SalesOrder"=2 "Invoice"=4 "Payment"=4 "Journal"=12 "JournalLine"=24 "StockMovement"=4 "AuditRecord"=31 _prisma_migrations=9 
+restored_unbalanced_journals=0
+encrypted_archive=C:/Users/neele/EnterpriseX-backups/enterprisex-20261130T085420Z.dump.enc (AES-256-GCM)
+temporary_restore_container=removed

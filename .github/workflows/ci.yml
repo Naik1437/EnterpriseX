@@ -4,7 +4,8 @@ permissions:
   contents: read
 concurrency:
   group: erp-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel a run on main, so a production deployment cannot be interrupted.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   lint:
     if: vars.ERP_HOSTED_CI == 'enabled'
@@ -32,7 +33,7 @@ jobs:
           mkdir -p ci-evidence
           npm test | tee ci-evidence/node-unit.log
           npm exec -w @enterprisex/api -- vitest run test/contracts.spec.ts --coverage --coverage.include='src/**/*.ts' --coverage.reporter=text --coverage.reporter=json-summary | tee ci-evidence/api-unit.log
-          npm exec -w @enterprisex/web -- vitest run app/erp-panels.spec.tsx --coverage --coverage.include='app/*.tsx' --coverage.reporter=text --coverage.reporter=json-summary | tee ci-evidence/web-unit.log
+          npm exec -w @enterprisex/web -- vitest run app --coverage --coverage.include='app/*.tsx' --coverage.reporter=text --coverage.reporter=json-summary | tee ci-evidence/web-unit.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -68,7 +69,7 @@ jobs:
         with: {node-version: 22, cache: npm}
       - run: npm ci
       - run: cp .env.example .env && mkdir -p ci-evidence
-      - run: docker compose -f compose.yaml -f compose.debug.yaml up --build --wait
+      - run: docker compose -f compose.yaml -f compose.debug.yaml -f compose.test.yaml up --build --wait
       - run: docker compose exec -T api npm run migrate -w @enterprisex/api
       - run: docker compose run --rm --no-deps -e ALLOW_SYNTHETIC_SEED=true -e SEED_PASSWORD api npm run seed -w @enterprisex/api
       - run: |
@@ -76,10 +77,17 @@ jobs:
           node --test scripts/stack.test.mjs scripts/erp.test.mjs scripts/repairs.test.mjs | tee ci-evidence/integration.log
           docker compose exec -T -e COVERAGE_FILE=/tmp/erp.finance.coverage finance python -m pytest -q -s -p no:cacheprovider --cov=main --cov=processing --cov=reporting --cov-report=term | tee ci-evidence/python.log
           docker compose exec -T api node scripts/worker-smoke.mjs
-          for script in db-smoke incident-fixtures incidents; do
+          for script in db-smoke incident-fixtures incidents incident-drills; do
             docker compose exec -T db psql -U erp -d erp < "scripts/$script.sql" | tee "ci-evidence/$script.log"
           done
           docker compose exec -T db sh < scripts/backup-restore.sh | tee ci-evidence/restore.log
+      - name: Live OpenAPI contract validation and API coverage
+        run: |
+          set -o pipefail
+          set -a; . ./.env; set +a
+          export ERP_LIVE_DATABASE_URL="postgresql://erp:${POSTGRES_PASSWORD}@127.0.0.1:55432/erp" REDIS_URL=redis://127.0.0.1:56379 FINANCE_URL=http://127.0.0.1:8008
+          npm run generate
+          npm exec -w @enterprisex/api -- vitest run test/live-contract.spec.ts test/contracts.spec.ts --coverage --coverage.include='src/**/*.ts' --coverage.reporter=text --coverage.reporter=json-summary | tee ci-evidence/api-live-coverage.log
       - run: npm exec -w @enterprisex/web -- playwright install --with-deps chromium
       - run: |
           set -o pipefail
@@ -94,6 +102,7 @@ jobs:
           name: integration-evidence
           path: |
             ci-evidence/
+            apps/api/coverage/coverage-summary.json
             apps/web/test-results/
   deployment-gate:
     if: github.event_name == 'workflow_dispatch' && vars.ERP_HOSTED_CI == 'enabled'
@@ -110,4 +119,39 @@ jobs:
           cp .env.example .env
           docker compose -f compose.yaml -f compose.production.yaml config --quiet
           docker compose -f compose.yaml -f compose.staging.yaml config --quiet
-
+  deploy-production:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ERP_HOSTED_CI == 'enabled'
+    needs: [lint, unit, security, integration-build-e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://enterprisex.vercel.app
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - name: Require deployment credentials
+        run: test -n "$VERCEL_TOKEN" || { echo "::error::VERCEL_TOKEN secret is missing"; exit 1; }
+      - run: npm ci && npm run generate
+      - name: Apply pending migrations to production
+        run: |
+          npx --yes vercel@68.0.0 pull --yes --environment=production --token="$VERCEL_TOKEN" >/dev/null
+          set -a; . .vercel/.env.production.local; set +a
+          DATABASE_URL="$DATABASE_URL_UNPOOLED" npm run migrate -w @enterprisex/api
+      - name: Deploy to Vercel production
+        run: npx --yes vercel@68.0.0 deploy --prod --yes --token="$VERCEL_TOKEN" | tee deploy-url.txt
+      - name: Smoke-check production
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 15 https://enterprisex.vercel.app/readyz | grep -q '"ready"'; then echo "production ready"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::production readiness failed after deploy"; exit 1

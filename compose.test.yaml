@@ -1,0 +1,9 @@
+# Test-only override: exposes the isolated local database and Redis on loopback so the in-process
+# contract and coverage suite can reach them. Never use with production configuration.
+services:
+  db:
+    networks: [backend, edge]
+    ports: ["127.0.0.1:55432:5432"]
+  redis:
+    networks: [backend, edge]
+    ports: ["127.0.0.1:56379:6379"]

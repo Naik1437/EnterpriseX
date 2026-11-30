@@ -106,7 +106,11 @@ const spec = {
     },
     schemas: { Error: { type: "object", properties: { error: { type: "object", properties: {
       code: { type: "string" }, requestId: { type: "string", format: "uuid" },
-    }, required: ["code", "requestId"] } }, required: ["error"] } },
+    }, required: ["code", "requestId"] } }, required: ["error"] },
+      Status: { type: "object", properties: { status: { type: "string", enum: ["ok", "ready", "unavailable"] } }, required: ["status"], additionalProperties: false },
+      Envelope: { type: "object", properties: { data: {} }, required: ["data"], additionalProperties: false },
+      Page: { type: "object", properties: { data: { type: "array" }, page: { type: "integer", minimum: 1 }, hasNext: { type: "boolean" } },
+        required: ["data", "page", "hasNext"], additionalProperties: false } },
   },
 };
 const collection = {
@@ -132,7 +136,9 @@ for (const [method, path, summary, body] of definitions) {
     : business || path.includes("/modules/") || path.endsWith("/me") ? [{ accessCookie: [] }] : [];
   const status = path.includes("/auth/") ? "204" : "200";
   const contentType = path.includes("/documents/") ? "application/pdf" : path.endsWith("/csv") ? "text/csv" : "application/json";
-  const responses = { ...(webhook ? { 202: { description: "Accepted and recorded" } } : {}), [status]: { description: "Success", ...(status === "200" ? { content: { [contentType]: {} } } : {}) } };
+  const responses = { ...(webhook ? { 202: { description: "Accepted and recorded", content: { "application/json": { schema: { $ref: "#/components/schemas/Envelope" } } } } } : {}), [status]: { description: "Success", ...(status === "200" ? { content: { [contentType]: contentType === "application/json"
+    ? { schema: { $ref: "#/components/schemas/" + (path === "/healthz" || path === "/readyz" ? "Status" : method === "get" && path.includes("/records/") ? "Page" : "Envelope") } }
+    : contentType === "text/csv" ? { schema: { type: "string" } } : { schema: { type: "string", format: "binary" } } } } : {}) } };
   for (const [code, description] of Object.entries({
     400: "Malformed input", 401: "Session required", 403: "Origin or scope denied", 404: "Resource unavailable",
     409: "Constraint, state or idempotency conflict", 422: "Business rule violation", 429: "Login throttled",
@@ -141,7 +147,7 @@ for (const [method, path, summary, body] of definitions) {
     const allowed = webhook ? [400,403,404,409,500] : path.endsWith("/auth/login") ? [400,401,403,429,500]
       : path.includes("/auth/") ? [401,403,500] : path === "/healthz" ? [] : path === "/readyz" ? [503]
       : method === "get" ? [400,401,403,404,500,503] : [400,401,403,404,409,422,500,503];
-    if (allowed.includes(Number(code))) responses[code] = { description, content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } };
+    if (allowed.includes(Number(code))) responses[code] = { description, content: { "application/json": { schema: { $ref: "#/components/schemas/" + (path === "/readyz" ? "Status" : "Error") } } } };
   }
   spec.paths[path] ??= {};
   spec.paths[path][method] = { summary, ...(parameters.length ? { parameters } : {}), security, responses,

@@ -13,3 +13,7 @@ Use the isolated synthetic stack. Start with the request ID from the HTTP respon
 For failed email, look for the job ID in worker logs and Mailpit before retrying. A provider timeout can have an ambiguous outcome. A closed period requires a new authorized period or a current-period reversal. Keep original records and use the audit trail to document repairs.
 
 The isolated SQL fixture inserts a deliberately misvalued receipt movement and a posted purchase with a missing receipt, then proves both are detected and rolls back. Run it with `Get-Content scripts/incident-fixtures.sql -Raw | docker compose exec -T db psql -U erp -d erp`. Run the read-only detector afterward to confirm the restored stock and links. The API regressions cover unbalanced posting, duplicate invoices and competing fulfillment rollback.
+
+## Drills
+
+Run `scripts/incident-drills.sql` against an isolated database only. It injects each of the five incidents by bypassing triggers, proves detection, recovers, proves the detector is clean and checks the regression guard. Everything is rolled back. CI runs it on every build. See evidence/incident-drills.log.
