@@ -23,3 +23,7 @@ Nine migrations were applied and a repeat reported none pending. The incident SQ
 The [private repository](https://github.com/Naik1437/EnterpriseX) and [schema PR](https://github.com/Naik1437/EnterpriseX/pull/1) are available to authorized readers. Hosted CI has no run evidence. Both Actions billing usage queries were inaccessible with the authenticated credential. GitHub returned 403 for private rulesets and main-branch protection. The Vercel CLI verified Hobby and no cloud resources were provisioned. Private external backend connectivity and free managed resource capacity remain unresolved. No additional service expenditure was incurred.
 
 [Repair documentation](../docs/final-repairs.md) Â· [Assessment estimates](../docs/final-assessment.md)
+
+## Published source
+
+Schema PR #1 merged into main as `ad0b069` with no independent approval recorded. The release tag points to that tested snapshot. [Local-verification release](https://github.com/Naik1437/EnterpriseX/releases/tag/v0.4.0-local) · [CI workflow definition](https://github.com/Naik1437/EnterpriseX/blob/main/.github/workflows/ci.yml)
